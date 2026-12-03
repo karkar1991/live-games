@@ -259,7 +259,7 @@ function drawHud(a){const c=a.ctx,L=a.T(),th=a.S.th,O=a.OUT;
   const hl=L.help;a.pill(14,H-46,W-28,34,'rgba(122,79,0,.94)',O,2);a.txt(hl,W/2,H-28.5,a.fitSize(hl,13,W-50),'#fff','center',700)}
 
 /* ---------- corgi ---------- */
-function drawCorgi(a){const c=a.ctx,k=a.S.th.corgi;if(!k)return;const x=k.x,y=850,st=Math.sin(a.now*20)*4,O=a.OUT;c.save();c.translate(x,y);c.scale(-1,1);
+function drawCorgi(a){const c=a.ctx,k=a.S.th.corgi;if(!k)return;const img=a.IMG['painter/corgi'];if(img){const fw=img.width/4,fh=img.height,f=Math.floor(a.now*12)%4,h=96,w=fw*h/fh,bob=Math.abs(Math.sin(a.now*12*Math.PI/2))*-4;c.save();c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(k.x,842,w*.38,7,0,0,7);c.fill();c.drawImage(img,f*fw,0,fw,fh,k.x-w/2,842-h+bob,w,h);c.restore();a.txt(a.short(k.u.name,10),k.x,856,11,'#fff','center',700,3);return}const x=k.x,y=850,st=Math.sin(a.now*20)*4,O=a.OUT;c.save();c.translate(x,y);c.scale(-1,1);
   c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(0,22,36,6,0,0,7);c.fill();c.lineWidth=2.5;c.strokeStyle=O;c.fillStyle='#e8954a';
   [[-20,st],[-8,-st],[12,st],[24,-st]].forEach(([lx,o])=>{c.fillRect(lx-3,8,7,12+o*.3)});
   c.beginPath();c.ellipse(0,0,34,16,0,0,7);c.fill();c.stroke();c.fillStyle='#fff';c.beginPath();c.ellipse(-8,6,18,8,0,0,7);c.fill();
@@ -297,7 +297,7 @@ function doFx(a,k,u){const th=a.S.th,P=a.P,L=a.T(),lite=a.lite,n=x=>lite?Math.ce
 LiveGame.register({
  id:'painter',icon:'🎨',audience:'intl',custom:true,name:{mm:'ပန်းချီ စတူဒီယို',en:'Portrait Studio'},
  music:{bpm:100,key:65,mode:'major',prog:[0,5,3,4],lead:'triangle',arp:'sine',bass:'triangle',drums:'groove',swing:1,density:.45,pad:'sine'},
- art:['bg','body','armL','armR','head0','head1','head2','head3'],
+ art:['bg','body','armL','armR','head0','head1','head2','head3','corgi'],
  colors:{page:{bg:'#1a0f0a',card:'#2a1a12',line:'#4a2f20',btn:'#3a2418',accent:'#d62839',mute:'#e9c79a'}},
  TX:{
   mm:{title:'🎨 ပန်းချီ စတူဒီယို',waiting:'ယောက် စောင့်နေ',skip:'6+ coins ဆို ရှေ့ကျော်',now:'ဆွဲနေ',next:'နောက်',menuTitle:'🎁 GIFT',

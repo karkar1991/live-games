@@ -246,6 +246,7 @@ function drawP(){for(const p of P){ctx.globalAlpha=Math.min(1,p.l);
   if(p.k==='spark'){ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,3,3)}
   else if(p.k==='heart')heart(p.x,p.y,p.s||1.1,p.c);
   else if(p.k==='conf'){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot||0);ctx.scale(1,Math.abs(Math.cos(now*6+(p.ph||0))));ctx.fillStyle=p.c;ctx.fillRect(-4,-2.5,8,5);ctx.restore()}
+  else if(p.k==='leaf'){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot||0);ctx.globalAlpha=Math.min(1,p.l);ctx.fillStyle=p.c;ctx.beginPath();ctx.ellipse(0,0,6,3,0,0,7);ctx.fill();ctx.strokeStyle='rgba(40,60,20,.6)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-6,0);ctx.lineTo(6,0);ctx.stroke();ctx.restore()}
   else if(p.k==='emoji'){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot||0);txt(p.e,0,0,p.s||20,'#fff','center',400);ctx.restore()}
   else if(p.k==='star'){ctx.fillStyle=p.c||'#fff';ctx.beginPath();for(let i=0;i<8;i++){const an=i*Math.PI/4,r=i%2?1.2:(p.s||4);ctx.lineTo(p.x+Math.cos(an)*r,p.y+Math.sin(an)*r)}ctx.fill()}
   else if(p.k==='ring'){ctx.strokeStyle=p.c;ctx.lineWidth=3*p.l;ctx.beginPath();ctx.ellipse(p.x,p.y,(1.2-p.l)*p.s,(1.2-p.l)*p.s*.35,0,0,7);ctx.stroke()}
@@ -338,7 +339,7 @@ const IMG={};
 const api={get beat(){return beat()},get section(){return section()},drop(){mus.forceDrop=true;mus.boost=1},get boostMusic(){return mus.boost},set boostMusic(v){mus.boost=Math.min(1,v)},announce,say2,U,sayWelcome,tierOf,photoRain,avatar,F,easeBack,arm,OUT2:OUT,crown,heart,pill,nameTag,W,H,ctx,S,P,get cfg(){return cfg},get now(){return now},get lite(){return cfg.lite},IMG,T,num,fmt,short,rnd,pick,clamp,rr,txt,fitSize,glow,rays,drawAv,burst,queuePath,vipLane,laneY,SEATS,sfx,topList,QP};
 
 /* ---------- theme switching ---------- */
-function loadArt(id){(th.art||[]).forEach(n=>{const i=new Image();i.onload=()=>{IMG[id+'/'+n]=i};i.src='assets/'+id+'/'+n+'.png'})}
+function loadArt(id){(th.art||[]).forEach(n=>{const i=new Image(),k=n.replace(/\.\w+$/,'');i.onload=()=>{IMG[id+'/'+k]=i};i.src='assets/'+id+'/'+(n.includes('.')?n:n+'.png')})}
 function use(id){if(!TH[id])id=ORDER[0];if(th&&th.id===id)return;if(th&&th.hide)th.hide(api);th=TH[id];cfg.game=id;document.title=th.name.en;
   const r=document.documentElement.style;Object.entries(th.colors.page||{}).forEach(([k,v])=>r.setProperty('--'+k,v));
   loadArt(id);musicFor(id);reset(true);document.querySelectorAll('[data-game]').forEach(b=>b.classList.toggle('on',b.dataset.game===id))}

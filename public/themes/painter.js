@@ -169,8 +169,17 @@ function drawRig(a){const I=a.IMG,body=I['painter/body'],aR=I['painter/armR'],aL
   th.brushTip=T;c.restore();th.sayAt=[Math.min(W-130,nk[0]+150),nk[1]-200];return true}
 
 /* ---------- scene ---------- */
+/* life on top of the painted background: water glints, cloud shadows, falling leaves, sun, night & rainbow */
+const GLINT=Array.from({length:30},(_,i)=>({x:(i*97.3)%540,y:438+(i*37.1)%86,p:i*1.7,w:6+(i%4)*4}));
+function drawArtFx(a){const c=a.ctx,th=a.S.th,now=a.now;
+  if(!a.lite){c.save();c.globalCompositeOperation='lighter';a.glow(470,60,200,'rgba(255,240,190,.22)');c.restore()}
+  c.save();for(const g of GLINT){const k=Math.max(0,Math.sin(now*1.6+g.p));if(k<.15)continue;const x=(g.x+now*6)%560-10;c.globalAlpha=k*.75;c.fillStyle='#fff';c.fillRect(x,g.y,g.w*k,1.6)}c.restore();
+  if(!a.lite){c.save();c.fillStyle='rgba(40,25,10,.07)';for(let i=0;i<3;i++){const x=((now*9+i*260)%900)-180,y=620+i*110;c.beginPath();c.ellipse(x,y,170,46,0,0,7);c.fill()}c.restore();
+    if(Math.random()<.02)a.P.push({k:'leaf',x:a.rnd(20,300),y:a.rnd(80,300),vx:a.rnd(10,40),vy:a.rnd(25,50),sway:30,ph:a.rnd(0,6),rot:a.rnd(0,6),vr:a.rnd(-2,2),l:7,c:a.pick(['#7cc243','#a6d64a','#5fa83a'])})}
+  if(th.galaxy>0){const k=Math.min(1,th.galaxy,(9-th.galaxy)*2);c.fillStyle=`rgba(10,8,40,${.72*k})`;c.fillRect(0,0,W,H);th.stars.forEach(s=>{c.globalAlpha=k*(.5+.5*Math.sin(now*3+s.p));c.fillStyle='#fff';c.fillRect(s.x,s.y*.7,s.r,s.r)});c.globalAlpha=1}
+  if(th.rainbow>0){c.save();c.globalAlpha=Math.min(1,th.rainbow,(6-th.rainbow)*2)*.7;['#ff595e','#ff924c','#ffca3a','#8ac926','#1982c4','#6a4c93'].forEach((col,i)=>{c.strokeStyle=col;c.lineWidth=10;c.beginPath();c.arc(300,470,300-i*10,Math.PI,0);c.stroke()});c.restore()}}
 function drawScene(a){const c=a.ctx,th=a.S.th,now=a.now;
-  const art=a.IMG['painter/bg'];if(art){c.drawImage(art,0,0,W,H);return}
+  const art=a.IMG['painter/bg'];if(art){c.drawImage(art,0,0,W,H);drawArtFx(a);return}
   const g=g3(a);if(g){g.render(now,{night:th.galaxy>0?Math.min(1,th.galaxy,(9-th.galaxy)*2):0,wind:th.wind>0?1:0});c.save();if(BLUR&&!a.lite)c.filter='blur(1.1px)';c.drawImage(g.canvas,0,0,W,H);c.restore();
     if(th.rainbow>0){c.save();c.globalAlpha=Math.min(1,th.rainbow,(6-th.rainbow)*2)*.75;['#ff595e','#ff924c','#ffca3a','#8ac926','#1982c4','#6a4c93'].forEach((col,i)=>{c.strokeStyle=col;c.lineWidth=10;c.beginPath();c.arc(270,560,300-i*10,Math.PI,0);c.stroke()});c.restore()}
     const vg=c.createLinearGradient(0,0,0,240);vg.addColorStop(0,'rgba(0,0,0,.25)');vg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=vg;c.fillRect(0,0,W,240);return}
@@ -297,7 +306,7 @@ function doFx(a,k,u){const th=a.S.th,P=a.P,L=a.T(),lite=a.lite,n=x=>lite?Math.ce
 LiveGame.register({
  id:'painter',icon:'🎨',audience:'intl',custom:true,name:{mm:'ပန်းချီ စတူဒီယို',en:'Portrait Studio'},
  music:{bpm:100,key:65,mode:'major',prog:[0,5,3,4],lead:'triangle',arp:'sine',bass:'triangle',drums:'groove',swing:1,density:.45,pad:'sine'},
- art:['bg','body','armL','armR','head0','head1','head2','head3','corgi'],
+ art:['bg.jpg','body','armL','armR','head0','head1','head2','head3','corgi'],
  colors:{page:{bg:'#1a0f0a',card:'#2a1a12',line:'#4a2f20',btn:'#3a2418',accent:'#d62839',mute:'#e9c79a'}},
  TX:{
   mm:{title:'🎨 ပန်းချီ စတူဒီယို',waiting:'ယောက် စောင့်နေ',skip:'6+ coins ဆို ရှေ့ကျော်',now:'ဆွဲနေ',next:'နောက်',menuTitle:'🎁 GIFT',

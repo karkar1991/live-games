@@ -246,13 +246,34 @@ export function buildWorld(scene, low) {
     });
     crown.visible = false;
     g.add(crown);
+    const guestSpr = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false }));
+    guestSpr.scale.set(1.25, 1.25, 1);
+    guestSpr.position.set(0, 1.45, 0.28);
+    guestSpr.visible = false;
+    g.add(guestSpr);
     const check = new THREE.Sprite(new THREE.SpriteMaterial({ map: markTex, transparent: true, depthTest: false }));
     check.position.set(0, 2.25, 0.2);
     check.scale.set(0.55, 0.55, 1);
     check.visible = false;
     g.add(check);
     scene.add(g);
-    return { g, face, faceMat, plateMat, crown, check, armL, armR, name: d.name, home: faces[d.kind] };
+    return { g, face, faceMat, plateMat, crown, check, armL, armR, name: d.name, home: faces[d.kind], body, head, hair, art: null, guestSpr };
+  });
+  const loader = new THREE.TextureLoader();
+  judges.forEach((j, i) => {
+    loader.load('/assets/talent/judge' + (i + 1) + '.png', (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+      const img = tex.image;
+      const aspect = img && img.width && img.height ? img.width / img.height : 0.8;
+      const h = 2.05;
+      spr.scale.set(h * aspect, h, 1);
+      spr.position.set(0, 1.15, 0.2);
+      j.g.add(spr);
+      j.art = spr;
+      j.body.visible = j.head.visible = j.hair.visible = j.face.visible = false;
+      j.armL.visible = j.armR.visible = false;
+    });
   });
 
   const desk = new THREE.Mesh(new THREE.BoxGeometry(6.3, 0.7, 1.05), mat(0x4a2c1c, { roughness: 0.65 }));
@@ -335,8 +356,18 @@ export function buildWorld(scene, low) {
   }
   function setJudge(i, name, guest, tex) {
     const j = judges[i];
+    const posed = !!(j.art && j.art.parent);
     j.faceMat.map = guest && tex ? tex : j.home;
     j.faceMat.needsUpdate = true;
+    const showMesh = !guest && !posed;
+    j.face.visible = showMesh;
+    if (j.art) j.art.visible = !guest;
+    j.body.visible = j.head.visible = j.hair.visible = showMesh;
+    j.armL.visible = j.armR.visible = showMesh;
+    if (j.guestSpr) {
+      j.guestSpr.visible = !!(guest && tex);
+      if (guest && tex) { j.guestSpr.material.map = tex; j.guestSpr.material.needsUpdate = true; }
+    }
     j.crown.visible = !!guest;
     const canv = paintPlate(name, !!guest);
     j.plateMat.map.image = canv;

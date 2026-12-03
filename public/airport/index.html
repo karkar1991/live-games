@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skyline Airport – TikTok LIVE Boarding Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="wall"></div>
+  <div id="floor"></div>
+
+  <div id="brand">
+    <div class="brand-logo">✈</div>
+    <div class="brand-text"><b data-i18n="brand">SKYLINE AIRPORT</b><span data-i18n="brandSub">Comment to board &nbsp;•&nbsp; Gift for a Premium Pass</span></div>
+    <div class="brand-flights"><span data-i18n="flightsToday">FLIGHTS TODAY</span> <b id="flightsToday">1</b></div>
+  </div>
+
+  <div id="board">
+    <div class="b-accent"></div>
+    <div class="b-top">
+      <span class="b-title" data-i18n="departures">DEPARTURES</span>
+      <span class="b-status" id="bStatus"><i></i><em>NOW BOARDING</em></span>
+    </div>
+    <div class="b-mid">
+      <div class="b-city" id="bCity"></div>
+      <div class="b-info">
+        <div><small data-i18n="flight">FLIGHT</small><b id="bFlight">SL 842</b></div>
+        <div><small data-i18n="gate">GATE</small><b id="bGate">A16</b></div>
+      </div>
+    </div>
+    <div class="b-bottom">
+      <span><span data-i18n="boarded">BOARDED</span> <b id="bCount">0 / 50</b></span>
+      <div class="b-bar"><div id="bFill"></div><span id="bPlane">✈</span></div>
+    </div>
+  </div>
+
+  <div id="window">
+    <div id="scene"></div>
+    <div id="cardLayer"></div>
+    <div id="nowBoarding"></div>
+  </div>
+
+  <div id="signs">
+    <div class="sign cafe" data-i18n="cafe">☕ CAFÉ</div>
+    <div class="sign eco" data-i18n="economy">ECONOMY</div>
+    <div class="sign biz" data-i18n="business">BUSINESS</div>
+    <div class="sign lounge" data-i18n="lounge">🏆 LOUNGE</div>
+  </div>
+  <div id="decor"></div>
+  <div id="lanes"></div>
+
+  <div id="agentWrap">
+    <div id="agent" class="pose-idle"></div>
+  </div>
+  <div id="desk"><div class="desk-top"></div><div class="desk-gate" id="deskGate">GATE A16</div></div>
+  <div id="bubble"></div>
+
+  <div id="walkers"></div>
+
+  <div id="footer">
+    <div class="how"><span>💬</span><b data-i18n="commentLbl">COMMENT</b><em data-i18n="howComment">Board the flight</em></div>
+    <div class="how"><span>❤️</span><b data-i18n="followLbl">FOLLOW</b><em data-i18n="howFollow">Get a welcome</em></div>
+    <div class="how gold"><span>🎁</span><b data-i18n="giftLbl">GIFT</b><em data-i18n="howGift">Premium pass + seat upgrade</em></div>
+  </div>
+  <div id="passport">
+    <div class="pp-l">🛂 <b data-i18n="passport">PASSPORT</b> <span id="ppText">Flights completed 0</span></div>
+    <div class="pp-r" id="ppLast" data-i18n="waiting">Waiting for passengers…</div>
+  </div>
+
+  <div id="pills"></div>
+  <div id="cabin"></div>
+  <div id="flight"></div>
+  <div id="arrival"></div>
+  <div id="shower"></div>
+  <div id="hearts"></div>
+  <div id="showerBanner" data-i18n="shower">POSTCARD<br>SHOWER!</div>
+  <div id="debug"></div>
+</div>
+<script src="js/art.js"></script>
+<script src="js/game.js"></script>
+<script src="js/bridge.js"></script>
+</body>
+</html>

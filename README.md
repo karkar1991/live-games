@@ -18,6 +18,7 @@ OBS link က `/overlay.html` တစ်ခုတည်းပါပဲ — ဂိ�
 | 🧊 | 🛰️ 3D Space Station | 3D ဒုံးပျံ၊ ခုံပြည့်ရင် လွှတ်တင်၊ Moon → Mars → … |
 | 🧊 | 🚂 3D World Train Tour | 3D ရထား၊ ခုံပြည့်ရင် ထွက်၊ Paris → Tokyo → … |
 | 🧊 | ✈️ 3D Airport Boarding | 3D ဂိတ်၊ ခုံပြည့်ရင် ပျံ၊ Sydney → Seoul → … |
+| 🧊 | 🌟 3D Talent Show | ပရိသတ်ထိုင်၊ comment နဲ့ နားထောင်၊ Golden Buzzer ဆို Grand Final |
 
 Gift အဆင့် — 🌹 Small (1–9) · 🍩 Medium (10–99) · 🎆 Big (100–999) · 🦁 Huge (1000+)
 ထပ်ပါတာ — Combo၊ Stamp ⭐ Collector၊ ထိပ်တန်း ၃ ယောက်၊ တန်းစီသူတွေ ရှေ့တိုးတဲ့ wave၊ Lite mode။
@@ -36,12 +37,13 @@ Gift အဆင့် — 🌹 Small (1–9) · 🍩 Medium (10–99) · 🎆 Big
 - 🎁 Gift အားလုံး = Premium Pass (Business ခုံ) + ပို့စ်ကတ်မိုး။ ကြီးလေ ပို့စ်ကတ် များလေ။ ခုံပြည့်ရင် (သို့) **Launch now** နှိပ်ရင် ဂိတ်ပိတ် → ကက်ဘင် → ထွက်ခွာ → **ARRIVED** + ထိပ်တန်း ခရီးသည် → နောက်မြို့ (Sydney → Seoul → Tokyo → …)။
 - **Seats per round** = လေယာဉ်ခုံ (အများဆုံး ၅၀)။ **Free admit** = တန်းစီသူ ဂိတ်ကို တက်နှုန်း။ ဘာသာစကား၊ အသံ/ကြေငြာသံ၊ Lite mode ကို အခြားဂိမ်းတွေလိုပဲ သုံးပါတယ်။ **Reset game** က Sydney ပထမခရီးကို ပြန်ပို့ပါတယ်။
 
-## 🧊 3D ဂိမ်း ၃ ခု
+## 🧊 3D ဂိမ်းများ
 မျက်နှာပြင်စာက အင်္ဂလိပ်လိုပါ။ ကြေငြာသံက Language setting အတိုင်းပါ။ 2D လေဆိပ်ကို မဖျက်ပါ။ Overlay က အရင်အတိုင်း `/overlay.html` (OBS 1080×1920)။ three.js ကို project ထဲမှာ ထည့်ထားပါတယ် (အင်တာနက် မလိုပါ)။
 
 - **🛰️ 3D Space Station** — Comment / Join = မျက်နှာဖုံးပေါ်မှာ ပုံပါတဲ့ အာကာသယာဉ်မှူး လမ်းလျှောက်ပြီး ဒုံးပျံတက်။ Like = လောင်စာ။ Follow = ကျေးဇူးတင်စာ။ Gift = ဒုံးပျံ အဆင့် (အရောင် → ဘူစတာ → ရွှေတောင်ပံ → ဒိုင်း) + Commander။ ခုံပြည့်ရင် သို့မဟုတ် **Launch now** → ၃-၂-၁ → လွှတ်တင် → Moon → Mars → Jupiter → Saturn။ **Reset game** = Moon၊ မစ်ရှင် ၁။
 - **🚂 3D World Train Tour** — Comment / Join = ခရီးသည် ပလက်ဖောင်းပေါ် လမ်းလျှောက်ပြီး သာမန်တွဲတက်။ Like = အငွေ့ / ဝီစီ။ Follow = ကျေးဇူးတင်စာ။ Gift = First Class + ရထားမှာ ရွှေကွပ်၊ မီး၊ အလံ။ ခုံပြည့် / **Launch now** → ရထားထွက်၊ တောင်တန်းနဲ့ လိုဏ်ခေါင်း၊ မြို့ရောက် (Paris, Tokyo, New York, London, Rome, Sydney)။ **Reset** = Paris။
 - **✈️ 3D Airport Boarding** — Comment / Join = ဂိတ်ထိ လမ်းလျှောက်၊ ဂျက်တံတားကနေ တက်၊ ဘုတ်တက်လက်မှတ် ပေါ်။ Like = အားပေးမီး။ Follow = ကျေးဇူးတင်စာ။ Gift = Business + ပို့စ်ကတ်မိုး + လေယာဉ် အဆင့်။ ခုံပြည့် / **Launch now** → တက္ကစီ → ပျံသန်း → မြို့ (Sydney, Seoul, Tokyo, Paris, New York, Dubai)။ **Reset** = Sydney။
+- **🌟 3D Talent Show** — မျက်နှာပြင်စာ အင်္ဂလိပ်။ Join = ပရိသတ်ခုံ။ Comment = နားထောင်တန်း (ပုံပါ)။ အလှည့်ရင် စင်ပေါ် ၅ စက္ကန့် (dance / sing / magic)။ Like = လက်ခုပ်ကျယ်၊ ဒိုင် YES ပိုရလွယ်။ Comment ထဲ 👍 / 👎 = မဲ (ရှုံးသူမရှိ)။ Rose = တန်းကျော် + spotlight။ Doughnut = ဒိုင် ၃ ယောက် YES။ Fireworks = Golden Buzzer + ရွှေစက္ကူပန်း + ဖန်သားပြင်ပေါ် ပုံ။ Lion = ဒိုင်ဖြစ်၊ သရဖူ၊ နောက်ပွဲတွေ သူ့နာမည်နဲ့ YES။ ခုံပြည့် (ဆိုလိုတာ စင်တက်သူ အရေအတွက်၊ max 24) သို့မဟုတ် **Launch now** → Grand Final၊ Golden Buzzer ရသူတွေ တန်းစီ ဦးညွတ်။ **Reset** = ဒိုင်အသစ်။ စမ်းဖို့ `/talent3d/index.html?demo=1` သို့မဟုတ် overlay `?demo=1`။
 
 **Lite mode** ဖွင့်ရင် အရိပ်၊ bloom၊ pixel အရည်အသွေးကို လျှော့ပါတယ်။ ခုံက ၅ ကနေ ၅၀။ စမ်းဖို့ Control panel → Game ထဲက 3D ကို ရွေး၊ 🧪 ခလုတ်တွေ နှိပ်၊ ခုံမပြည့်သေးရင် **Launch now**။
 

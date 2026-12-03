@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Train Tour</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="roof"></div>
+  <div id="hall"></div>
+  <div id="platform"></div>
+
+  <div id="brand">
+    <div class="brand-logo">🚂</div>
+    <div class="brand-text"><b>WORLD TRAIN TOUR</b><span>Comment to board · Gift for First Class</span></div>
+    <div class="brand-trips"><span>TRIPS TODAY</span> <b id="tripsToday">1</b></div>
+  </div>
+
+  <div id="board">
+    <div class="b-accent"></div>
+    <div class="b-top">
+      <span class="b-title">DEPARTURES</span>
+      <span class="b-status" id="bStatus"><i></i><em>NOW BOARDING</em></span>
+    </div>
+    <div class="b-mid">
+      <div class="b-city" id="bCity"></div>
+      <div class="b-info">
+        <div><small>TRAIN</small><b id="bTrainNo">WT 410</b></div>
+        <div><small>PLATFORM</small><b id="bPlatform">1</b></div>
+      </div>
+    </div>
+    <div class="b-bottom">
+      <span>BOARDED <b id="bCount">0 / 30</b></span>
+      <div class="b-bar"><div id="bFill"></div><span id="bTrain">🚂</span></div>
+    </div>
+  </div>
+
+  <div id="window">
+    <div id="scene"></div>
+    <div id="cardLayer"></div>
+    <div id="nowBoarding"></div>
+  </div>
+
+  <div id="signs">
+    <div class="sign gap">MIND THE GAP</div>
+    <div class="sign std">STANDARD</div>
+    <div class="sign fc">FIRST CLASS</div>
+    <div class="sign clock">🕙 10:10</div>
+  </div>
+  <div id="decor"></div>
+  <div id="lanes"></div>
+
+  <div id="agentWrap"><div id="agent" class="pose-idle"></div></div>
+  <div id="door"><div class="door-slab"></div><div class="door-label" id="doorLabel">PLATFORM 1</div></div>
+  <div id="bubble"></div>
+  <div id="walkers"></div>
+
+  <div id="footer">
+    <div class="how"><span>💬</span><b>COMMENT</b><em>Board a carriage</em></div>
+    <div class="how"><span>⭐</span><b>FOLLOW</b><em>Thanks banner</em></div>
+    <div class="how gold"><span>🎁</span><b>GIFT</b><em>First Class seat</em></div>
+  </div>
+  <div id="roundbar">
+    <div class="pp-l">🎫 <b>TICKETS</b> <span id="roundText">Trips completed 0</span></div>
+    <div class="pp-r" id="lastLine">Waiting for passengers…</div>
+  </div>
+
+  <div id="pills"></div>
+  <div id="followBanner"></div>
+  <div id="cabin"></div>
+  <div id="travel"></div>
+  <div id="arrival"></div>
+  <div id="shower"></div>
+  <div id="steam"></div>
+  <div id="showerBanner">FIRST<br>CLASS!</div>
+  <div id="debug"></div>
+</div>
+<script src="js/art.js"></script>
+<script src="js/game.js"></script>
+<script src="js/bridge.js"></script>
+</body>
+</html>

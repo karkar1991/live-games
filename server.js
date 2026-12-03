@@ -15,7 +15,7 @@ const PORT = Number(process.env.PORT || 3000);
 const DATA_DIR = process.env.DATA_DIR || __dirname;
 try { fs.mkdirSync(DATA_DIR, { recursive: true }); } catch {}
 const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
-const GAMES = ['balloon', 'teashop', 'nightmarket', 'concert', 'rocket', 'redcarpet', 'painter', 'dj', 'airport'];
+const GAMES = ['balloon', 'teashop', 'nightmarket', 'concert', 'rocket', 'redcarpet', 'painter', 'dj', 'airport', 'train'];
 
 const DEFAULTS = { username: '', game: 'balloon', lang: 'mm', seats: 30, admitEvery: 4, lite: false, sound: true, music: 40, voice: true, voiceGender: 'female', readComments: false, signApiKey: '' };
 let settings = { ...DEFAULTS };

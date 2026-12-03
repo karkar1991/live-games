@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIVE Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Myanmar:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: festive LIVE game console — loud on stage, calm in the test drawer
+   IDEA: six TikTok LIVE queue-and-VIP games on one stage, each with its own world
+   PICTURE: the 9:16 game canvas fills the height; the drawer holds game tabs and test buttons
+   COLOUR and TYPE: each game sets its own page colours; Fredoka + Noto Sans Myanmar
+   LAYOUT: stage + side drawer on desktop, bottom sheet on phones, drawer hidden in server/OBS mode */
+:root{color-scheme:dark;--bg:#0f0b1e;--card:#1c1533;--ink:#fff4e6;--mute:#c9b8e6;--accent:#ff7a2f;--line:#33285a;--btn:#2a2050}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Fredoka,"Noto Sans Myanmar",system-ui,sans-serif;overflow:hidden}
+.app{height:100dvh;display:flex;align-items:center;justify-content:center;gap:20px}
+.stage{position:relative;height:min(100dvh,177.78vw);aspect-ratio:9/16;background:#000;overflow:hidden;flex:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.panel{width:350px;max-height:calc(100dvh - 32px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.panel h2{margin:0 0 2px;font-size:19px}
+.panel p{margin:0 0 10px;color:var(--mute);font-size:13px}
+.panel h3{margin:14px 0 6px;font-size:13px;color:var(--mute);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+button{font:inherit;font-weight:600;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--btn);color:var(--ink);cursor:pointer;padding:6px 8px;line-height:1.2}
+button:hover{filter:brightness(1.2)}
+button:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+button small{display:block;font-weight:500;font-size:11px;opacity:.8}
+.fab{display:none}
+.hint{font-size:12px;color:var(--mute);margin-top:12px}
+@media(max-width:899px){
+  .app{gap:0}
+  .panel{position:fixed;left:0;right:0;bottom:0;width:auto;max-height:66dvh;border-radius:18px 18px 0 0;transform:translateY(105%);transition:transform .25s;z-index:5}
+  .panel.open{transform:none}
+  .fab{display:block;position:fixed;right:14px;bottom:14px;z-index:6;width:56px;height:56px;border-radius:50%;font-size:24px;background:var(--accent);border:0;box-shadow:0 6px 20px #0008}
+}
+body.server{background:transparent}
+body.server .panel,body.server .fab{display:none!important}
+body.server.test .panel{display:block!important}
+body.server .app{gap:0}
+body.server .stage{height:100dvh}
+@media(prefers-reduced-motion:reduce){.panel{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage" id="stage"><canvas id="cv" aria-label="LIVE game"></canvas></div>
+  <aside class="panel" id="panel">
+    <h2>🎮 ဂိမ်း ၆ ခု</h2>
+    <p>ဂိမ်းရွေးပြီး test ခလုတ်တွေနဲ့ စမ်းကြည့်ပါ။</p>
+    <div class="grid" id="tabs"></div>
+    <h3>Free actions</h3>
+    <div class="grid">
+      <button data-act="join">👋 Join ×1</button><button data-act="join5">👥 Join ×5</button>
+      <button data-act="comment">💬 Comment</button><button data-act="like">❤️ Like ×30</button>
+      <button data-act="follow">⭐ Follow</button><button data-act="share">🔗 Share</button>
+    </div>
+    <h3>Gifts</h3>
+    <div class="grid">
+      <button data-gift="0">🌹 Small<small>1 coin</small></button><button data-gift="1">🍩 Medium<small>30 coins</small></button>
+      <button data-gift="2">🎆 Big<small>199 coins</small></button><button data-gift="3">🦁 Huge<small>1,000+ coins</small></button>
+    </div>
+    <h3>Controls</h3>
+    <div class="grid">
+      <button data-act="auto" id="bAuto">🤖 Auto viewers</button><button data-act="lang" id="bLang">🌐 English</button>
+      <button data-act="sound" id="bSound">🔇 Sound off</button><button data-act="lite" id="bLite">⚡ Lite mode</button>
+      <button data-act="fill">⏩ Fill seats</button><button data-act="reset">↺ Reset</button>
+    </div>
+    <p class="hint">Demo ပါ။ Server ကနေ ဖွင့်ရင် TikTok LIVE နဲ့ ချိတ်ပြီး ဒီ panel ပျောက်သွားပါမယ်။</p>
+  </aside>
+  <button class="fab" id="fab" aria-label="Open test panel">🎮</button>
+</div>
+<script src="engine.js"></script>
+<script src="themes/balloon.js"></script>
+<script src="themes/teashop.js"></script>
+<script src="themes/nightmarket.js"></script>
+<script src="themes/concert.js"></script>
+<script src="themes/rocket.js"></script>
+<script src="themes/redcarpet.js"></script>
+<script>LiveGame.start('balloon');</script>
+</body>
+</html>

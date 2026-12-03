@@ -1,0 +1,106 @@
+# 🎮 TikTok LIVE ဂိမ်း ၆ ခု
+
+Viewer တွေ comment ရေးရင် တန်းစီ၊ gift ပေးရင် VIP လမ်းကို ကျော်တက်ပြီး ခုံပြည့်ရင် ပွဲကြီး ဖြစ်တဲ့ ဂိမ်းတွေပါ။
+ဂိမ်းတိုင်း English / မြန်မာ ၂ ဘာသာလုံး ပါပါတယ်။ Control panel → Settings → **Game** ကနေ ရွေးပါ။
+OBS link က `/overlay.html` တစ်ခုတည်းပါပဲ — ဂိမ်းပြောင်းရင် အလိုအလျောက် ပြောင်းပါမယ်။
+
+| | ဂိမ်း | ခုံပြည့်ရင် |
+|---|---|---|
+| 🇲🇲 | 🎈 မီးပုံးပျံပွဲ | မီးပုံးပျံ လွှတ်တင်ပွဲ |
+| 🇲🇲 | ☕ ရွှေလက်ဖက်ရည်ဆိုင် | အုပ်စုဓာတ်ပုံ (ခုံ max 24) |
+| 🇲🇲 | 🍢 ညဈေး အကင်ဆိုင် | ချီးယားစ် + မီးရောင်စုံ (ခုံ max 24) |
+| 🌍 | 🎤 Star Arena Concert | SOLD OUT → SHOW TIME |
+| 🌍 | 🚀 Space Port | Countdown → Liftoff |
+| 🌍 | 🎬 Red Carpet Premiere | The Cast (နာမည်စာရင်း ရုပ်ရှင်လို ပြ) |
+
+Gift အဆင့် — 🌹 Small (1–9) · 🍩 Medium (10–99) · 🎆 Big (100–999) · 🦁 Huge (1000+)
+ထပ်ပါတာ — Combo၊ Stamp ⭐ Collector၊ ထိပ်တန်း ၃ ယောက်၊ တန်းစီသူတွေ ရှေ့တိုးတဲ့ wave၊ Lite mode။
+
+
+## 🎵 နောက်ခံသီချင်း နဲ့ 🗣️ ကြေငြာသံ
+- ဂိမ်းတိုင်းမှာ code နဲ့ ဖန်တီးထားတဲ့ ကိုယ်ပိုင်တေးသွား ပါပါတယ် (မူပိုင်ခွင့် ပြဿနာ မရှိ)။ Gift ကြီးဝင်ရင် ပိုဆူညံလာပြီး ခုံပြည့်ရင် အမြင့်ဆုံး ဖြစ်ပါတယ်။
+- ကိုယ်ပိုင် royalty-free သီချင်း သုံးချင်ရင် `public/assets/<game>/bgm.mp3` အဖြစ် ထည့်ပါ (ဥပမာ `public/assets/concert/bgm.mp3`)။ ⚠️ နာမည်ကြီးသီချင်း မသုံးပါနဲ့ — TikTok က LIVE ကို အသံပိတ်/ban နိုင်ပါတယ်။
+- ကြေငြာသံ — Microsoft မြန်မာ AI အသံ (နီလာ/သီဟ)၊ English (Aria/Guy)။ ဝင်လာသူကို ကြိုဆို၊ gift/follow အတွက် ကျေးဇူးတင်၊ ခုံပြည့်ရင် ကြေငြာ။ ပြောနေတုန်း screen အောက်မှာ စာတန်းပါ ပြပါတယ်။
+- Control panel → Settings → **🗣️ ကြေငြာသံ စမ်းနားထောင်** နဲ့ အသံ အလုပ်လုပ်မလုပ် စစ်ပါ (internet လိုပါတယ်)။
+- **💬 Comment တွေကို ဖတ်ပေး** ကို ဖွင့်ရင် comment တွေကိုပါ ဖတ်ပါမယ် (ဆဲဆိုတဲ့စာ၊ link တွေကို ကျော်ပါတယ်)။
+- OBS Browser source မှာ **Control audio via OBS** ကို အမှန်ခြစ်ထားမှ အသံ stream ထဲ ပါပါမယ်။
+
+## အလွယ်ဆုံး စနည်း (command မလို)
+1. Zip ကို double-click နဲ့ ဖြည်ပါ
+2. Folder ထဲက **Start Game.command** ကို double-click နှိပ်ပါ
+   - ပထမဆုံးအကြိမ် "unidentified developer" လို့ ပေါ်ရင် → ဖိုင်ပေါ် **right-click → Open → Open** နှိပ်ပါ (တစ်ခါပဲ လုပ်ရ)
+3. Control panel အလိုအလျောက် ပွင့်လာပါမယ် (Terminal window ကို မပိတ်ပါနဲ့)
+
+## MacBook မှာ စသုံးနည်း
+
+### အဆင့် ၁ — Node.js install (တစ်ခါပဲ လုပ်ရ)
+Terminal ဖွင့်ပြီး —
+```bash
+brew install node
+node --version     # v20 ထက်မြင့်ရင် OK
+```
+(Homebrew မရှိသေးရင် https://brew.sh က command ကို အရင် run ပါ)
+
+### အဆင့် ၂ — Project ကို ဖြည်ပြီး install
+Download ထဲက `balloon-festival.zip` ကို double-click နဲ့ ဖြည်ပါ။ ပြီးရင် —
+```bash
+cd ~/Downloads/balloon-festival
+npm install
+```
+
+### အဆင့် ၃ — Server စဖွင့်
+```bash
+npm start
+```
+ဒီလို ပေါ်လာရင် အောင်မြင်ပါပြီ —
+```
+🎈 Balloon Festival server is running
+   Control panel : http://localhost:3000/control.html
+   Overlay (OBS) : http://localhost:3000/overlay.html
+   Phone / LAN   : http://192.168.x.x:3000/overlay.html
+```
+Terminal window ကို မပိတ်ပါနဲ့ (ပိတ်ရင် server ရပ်သွားပါမယ်)။
+
+### အဆင့် ၄ — LIVE မလွှင့်ခင် စမ်းကြည့်
+Browser မှာ `http://localhost:3000/control.html` ဖွင့်ပြီး 🧪 Test ခလုတ်တွေ နှိပ်ပါ။
+ညာဘက် preview မှာ ဂိမ်း လှုပ်ရှားတာ မြင်ရပါမယ်။
+
+### အဆင့် ၅ — OBS ထဲ ထည့်
+OBS → Sources → **+** → **Browser** →
+- URL: `http://localhost:3000/overlay.html`
+- Width `1080`, Height `1920`
+- "Control audio via OBS" ကို အမှန်ခြစ်ပါ (ဂိမ်းအသံ stream ထဲ ပါအောင်)
+
+### အဆင့် ၆ — LIVE လွှင့်ပြီး ချိတ်
+1. TikTok LIVE စလွှင့်ပါ (OBS / LIVE Studio)
+2. Control panel မှာ TikTok username ထည့်ပြီး **Connect**
+3. အစိမ်းရောင် မီး ✅ "Connected" ပေါ်ရင် ပြီးပါပြီ
+
+### ဖုန်းနဲ့ လွှင့်ချင်ရင်
+1. ဖုန်းနဲ့ Mac ကို Wi-Fi တစ်ခုတည်းမှာ ထားပါ
+2. Terminal မှာ ပြတဲ့ **Phone / LAN** link ကို ဖုန်း browser နဲ့ ဖွင့်ပါ
+3. Control panel မှာ **Lite mode** ဖွင့်ပါ
+4. TikTok မှာ screen-share (Mobile gaming) နဲ့ LIVE လွှင့်ပါ
+
+---
+
+## ပြဿနာ ဖြေရှင်းနည်း
+- **"not LIVE right now"** → LIVE စလွှင့်ပြီးမှ Connect နှိပ်ပါ
+- **"Failed to retrieve Room ID"** ကို မကြာခဏ တွေ့ရင် → eulerstream.com မှာ free API key ယူပြီး Control panel → Advanced မှာ ထည့်ပါ
+- **အသံ မထွက်** → OBS Browser source မှာ "Control audio via OBS" ဖွင့်ပါ
+- **ဖုန်းမှာ ထစ်** → Lite mode ဖွင့်ပါ
+- ⚠️ ဒီ library က TikTok ရဲ့ တရားဝင် API မဟုတ်ပါ။ TikTok ဘက်က ပြောင်းလဲရင် `npm update tiktok-live-connector` လုပ်ပါ
+
+## VPS ပေါ် တင်ချင်ရင် (Docker)
+```bash
+docker build -t balloon-live .
+docker run -d -p 3000:3000 --name balloon balloon-live
+```
+
+## ဖိုင်တွေ
+- `server.js` — TikTok နဲ့ ချိတ်ပြီး event တွေကို ဂိမ်းဆီ ပို့
+- `public/overlay.html` — OBS ထဲ ထည့်မယ့် page
+- `public/engine.js` — ဂိမ်းအားလုံး သုံးတဲ့ engine
+- `public/themes/*.js` — ဂိမ်း ၆ ခု
+- `public/control.html` — ထိန်းချုပ်ခုံ
+- `settings.json` — သိမ်းထားတဲ့ setting (အလိုအလျောက် ဖန်တီး)

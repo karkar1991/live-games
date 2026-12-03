@@ -1,0 +1,62 @@
+# TikTok LIVE Games — AI team rules
+
+You are the **lead** of a small AI team building TikTok LIVE overlay games for Kar Kar (Tun Naing).
+Kar Kar makes the decisions. You plan, write code, and call the other AIs from the terminal.
+
+## Talk to Kar Kar
+- Always reply in **Burmese (မြန်မာ)**. Keep it short and step by step.
+- Before replacing art or changing game rules, show what you will do and wait for "OK".
+- After each step, tell him how to check it (which page to open, which test button to press).
+
+## The project
+- `server.js` — Node server, TikTok LIVE connection (tiktok-live-connector), WebSocket broadcast, test API.
+- `public/control.html` — control panel (connect, test buttons, settings, game picker).
+- `public/overlay.html` — the OBS page; loads the engine and all themes, shows the game chosen in settings.
+- `public/engine.js` — shared engine: queue, VIP lane, gift tiers, ticket cards, Huge takeover, finale, test panel, server bridge.
+- `public/themes/*.js` — one file per game (balloon, teashop, nightmarket = Myanmar; concert, rocket, redcarpet = International). A theme registers with `LiveGame.register({...})` and draws its own scene, destination, hand item, card style, Huge art and finale.
+- To add a game: copy a theme file, change `id`, texts and drawing, add a `<script>` line in overlay.html, add the id to `GAMES` in server.js and to the select in control.html.
+- Music: each theme has a `music:{bpm,key,mode,prog,...}` block played by the engine's WebAudio sequencer; `public/assets/<game>/bgm.mp3` overrides it. Never use copyrighted songs.
+- Voice: `server.js` `/api/tts` uses msedge-tts (my-MM-NilarNeural / ThihaNeural, en-US Aria / Guy). Announcer lines are `sayWelcome`, `sayGift`, `sayFollow`, `sayFull`, `sayComment` in the TX texts.
+- `public/assets/<game>/*.png` — optional art listed in the theme's `art` array. If a file exists the game draws it; if not, it draws the built-in shapes.
+- Run: `npm start` → http://localhost:3000/control.html . Test with the 🧪 buttons, no LIVE needed.
+- Canvas is 540×960 logical (9:16). Keep everything readable on a phone.
+
+## The team (call them from the terminal)
+
+### ChatGPT — artist (Codex CLI, uses Kar Kar's ChatGPT plan, no API key)
+Use for every image. One image per call. Always state size, style, what must NOT be in it, and the exact save path.
+```bash
+codex exec --full-auto "Use your image generation tool to create <DESCRIPTION>. \
+Size 1024x1536 (or 1024x1024 for objects). Save the final PNG exactly at public/assets/balloon/bg.png and nothing else."
+```
+- Image generation uses the ChatGPT plan quota faster than text, so do not regenerate without a reason.
+- After the call, check the file exists (`ls -la public/assets/...`). If it is missing, look for the newest PNG Codex saved and move it.
+- Objects (balloon, props) need a **transparent background**. Ask for it in the prompt. If the result still has a background, tell Kar Kar.
+
+### Gemini — reviewer (Gemini CLI, uses Kar Kar's Google AI plan)
+Use for a second opinion: Burmese wording, image review, code review.
+```bash
+gemini -p "Review the Burmese text in public/games/teashop.html (the TX.mm object). List any word that is wrong or unnatural for Myanmar people, with a better version."
+gemini -p "Look at @public/assets/balloon/bg.png. Does it contain people, text, or a hot air balloon? Answer yes/no for each."
+```
+Treat Gemini's answer as advice. Decide, then tell Kar Kar what you changed.
+
+### Grok — video clips (no CLI on Kar Kar's plan)
+Grok cannot be called from here. When a short video clip is useful (intro, round-win clip), write the prompt into `prompts/grok.md` and ask Kar Kar to make it in the Grok Imagine app.
+
+## Art specs (what each game can load)
+| File | Size | Rules |
+|---|---|---|
+| `public/assets/balloon/bg.png` | 1024×1536 | Night festival field. Sky top 60%, hills at ~62%, empty grass bottom 34%. No people, no balloons, no text. |
+| `public/assets/balloon/balloon.png` | 1024×1024, transparent | One hot air balloon (envelope + small burner skirt), **no basket**, centered, empty middle area for a round photo badge. |
+| `public/assets/teashop/bg.png` | 1024×1536 | Myanmar tea shop interior. Top 45%: green tiled wall. Rest: warm terracotta tile floor. **Empty — no counter, tables, people or text** (the game draws those). |
+
+Style for all art: cute, colorful 2D cartoon game art, soft gradients, warm light, clean shapes, consistent across both games.
+
+## Hard rules
+- Never put a viewer's photo or name on religious objects (pagodas, Buddha images, monks, temple bells).
+- Never edit or AI-change a viewer's real face. Photos are shown only as round badges.
+- No gambling mechanics (no paying for random prizes, no betting).
+- Keep the 4 gift tiers: Small 1–9, Medium 10–99, Big 100–999, Huge 1000+ coins.
+- Test after every change: start the server, press the test buttons, and make sure the browser console has no errors.
+- Keep a backup before replacing a file in `public/assets` (copy to `public/assets/_old/`).

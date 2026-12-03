@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIVE Game Control</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Myanmar:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm backstage console for the streamer
+   IDEA: the festival's ticket office — status lamp, connect, lane tests, settings
+   PICTURE: big live status + the overlay preview side by side
+   COLOUR and TYPE: same night indigo + ember orange as the game; Fredoka + Noto Sans Myanmar
+   LAYOUT: two columns on desktop (controls | preview), stacked on phones */
+:root{color-scheme:dark;--bg:#0f0b1e;--card:#1c1533;--ink:#fff4e6;--mute:#c9b8e6;--accent:#ff7a2f;--line:#33285a;--ok:#2ec4b6;--bad:#ff4d6d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Fredoka,"Noto Sans Myanmar",system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:20px max(4vw,14px);display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px}
+h1{font-size:28px;margin:0 0 4px;line-height:1.1}
+.sub{color:var(--mute);margin:0 0 16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:16px}
+h2{font-size:16px;margin:0 0 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+input,select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#120d26;color:var(--ink);padding:0 12px;flex:1}
+button{font:inherit;font-weight:600;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#2a2050;color:var(--ink);cursor:pointer;padding:6px 14px}
+button:hover{background:#352a63}button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.status{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:600}
+.lamp{width:16px;height:16px;border-radius:50%;background:#666;flex:none}
+.lamp.connected{background:var(--ok);box-shadow:0 0 12px var(--ok)}.lamp.error,.lamp.ended{background:var(--bad)}.lamp.connecting,.lamp.reconnecting{background:#ffd166}
+.muted{color:var(--mute);font-size:13px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.check{flex-direction:row;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-size:15px}
+.check input{flex:none;width:22px;min-height:22px}
+code{background:#120d26;padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
+.log{height:220px;overflow:auto;background:#120d26;border-radius:12px;padding:10px;font-size:13px}
+.log div{padding:2px 0;border-bottom:1px solid #1f1840}
+.preview{position:sticky;top:16px;align-self:start}
+.preview iframe{width:100%;aspect-ratio:9/16;border:0;border-radius:18px;background:#000}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.preview{position:static}}
+</style>
+</head>
+<body>
+<main>
+<div>
+  <h1>🎮 LIVE Game — Control</h1>
+  <p class="sub">TikTok LIVE ချိတ်ပြီး ဂိမ်းကို ဒီကနေ ထိန်းပါ။</p>
+
+  <section>
+    <div class="status"><span class="lamp" id="lamp"></span><span id="stText">Not connected</span><span class="muted" id="viewers"></span></div>
+    <form class="row" id="cform" style="margin-top:12px">
+      <input id="username" placeholder="TikTok username (ဥပမာ karkar1991)" autocomplete="off">
+      <button class="primary" type="submit">Connect</button>
+      <button type="button" id="disc">Disconnect</button>
+    </form>
+    <p class="muted">LIVE စလွှင့်ပြီးမှ Connect နှိပ်ပါ။ LIVE မလွှင့်ရသေးရင် "not LIVE" ဆိုပြီး ပြပါမယ်။</p>
+  </section>
+
+  <section>
+    <h2>🧪 Test (LIVE မလွှင့်ဘဲ စမ်းရန်)</h2>
+    <div class="grid">
+      <button data-t="join">👋 Join</button><button data-t="join5">👥 Join ×5</button><button data-t="comment">💬 Comment</button>
+      <button data-t="like">❤️ Like ×30</button><button data-t="follow">⭐ Follow</button><button data-t="share">🔗 Share</button>
+      <button data-g="0">🌹 Small · 1</button><button data-g="1">🍩 Medium · 30</button><button data-g="2">🎆 Big · 199</button><button data-g="3">🦁 Huge · 1000</button>
+      <button data-c="launch">🚀 Launch now</button><button data-c="reset">↺ Reset game</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>⚙️ Settings</h2>
+    <div class="set">
+      <label>Game<select id="game">
+        <optgroup label="🇲🇲 မြန်မာ"><option value="balloon">🎈 မီးပုံးပျံပွဲ</option><option value="teashop">☕ ရွှေလက်ဖက်ရည်ဆိုင်</option><option value="nightmarket">🍢 ညဈေး အကင်ဆိုင်</option></optgroup>
+        <optgroup label="🌍 International"><option value="concert">🎤 Star Arena Concert</option><option value="rocket">🚀 Space Port</option><option value="redcarpet">🎬 Red Carpet Premiere</option></optgroup>
+      </select></label>
+      <label>Language<select id="lang"><option value="mm">မြန်မာ</option><option value="en">English</option></select></label>
+      <label>Seats per round (ဆိုင်ဂိမ်းတွေ max 24)<input id="seats" type="number" min="5" max="100"></label>
+      <label>Free admit (seconds)<input id="admitEvery" type="number" min="1" max="15"></label>
+      <label class="check"><input id="sound" type="checkbox"> 🔊 အသံ (အားလုံး)</label>
+      <label class="check"><input id="voice" type="checkbox"> 🗣️ ကြေငြာသံ</label>
+      <label>ကြေငြာသံ အမျိုးအစား<select id="voiceGender"><option value="female">👩 အမျိုးသမီး (နီလာ / Aria)</option><option value="male">👨 အမျိုးသား (သီဟ / Guy)</option></select></label>
+      <label class="check"><input id="readComments" type="checkbox"> 💬 Comment တွေကို ဖတ်ပေး</label>
+      <button type="button" id="testVoice">🗣️ ကြေငြာသံ စမ်းနားထောင်</button>
+      <label>🎵 နောက်ခံသီချင်း <span id="musicVal"></span><input id="music" type="range" min="0" max="100" step="5" style="padding:0"></label>
+      <label class="check"><input id="lite" type="checkbox"> Lite mode (phone)</label>
+    </div>
+    <details style="margin-top:12px"><summary class="muted">Advanced — Euler Stream API key (optional)</summary>
+      <div class="row" style="margin-top:8px"><input id="key" placeholder="Paste key here" autocomplete="off"><button id="saveKey" type="button">Save key</button></div>
+      <p class="muted">Connect မအောင်မြင်တာ မကြာခဏဖြစ်ရင် eulerstream.com မှာ free key ယူပြီး ဒီမှာ ထည့်ပါ။ <span id="keyState"></span></p>
+    </details>
+  </section>
+
+  <section>
+    <h2>🔗 Overlay links</h2>
+    <p>OBS → Sources → <b>Browser</b> → URL: <code id="ovl"></code> · Width <b>1080</b> · Height <b>1920</b></p>
+    <p class="muted">ဖုန်းနဲ့ လွှင့်ရင် — ဖုန်းနဲ့ ကွန်ပျူတာ Wi-Fi တစ်ခုတည်းမှာ ထားပြီး server terminal မှာ ပြတဲ့ "Phone / LAN" link ကို ဖုန်း browser နဲ့ ဖွင့်ကာ TikTok screen-share နဲ့ လွှင့်ပါ။</p>
+    <button type="button" id="copy">📋 Copy overlay link</button>
+  </section>
+
+  <section>
+    <h2>📜 Live log</h2>
+    <div class="log" id="log"></div>
+  </section>
+</div>
+<aside class="preview">
+  <section style="padding:10px"><iframe id="pv" title="Overlay preview" src="/overlay.html"></iframe></section>
+</aside>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const api=(p,b)=>fetch(p,{method:b?'POST':'GET',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined}).then(r=>r.json());
+const NAMES=['MgMg','Su Su','Ko Aung','Thiri','Zaw Zaw','Nilar','Jessi','Tom','Aye Aye','Phyo','Moe Moe','Sandy','Nay Lin','Emma'];
+const GIFTS=[{name:'Rose',coins:1,emoji:'🌹'},{name:'Doughnut',coins:30,emoji:'🍩'},{name:'Fireworks',coins:199,emoji:'🎆'},{name:'Lion',coins:1000,emoji:'🦁'}];
+let n=0;const recent=[];
+const ru=()=>{const nm=NAMES[Math.floor(Math.random()*NAMES.length)];const u={id:'test_'+nm+'_'+(++n%30),name:nm};recent.push(u);if(recent.length>20)recent.shift();return u};
+const anyU=()=>recent.length&&Math.random()<.7?recent[Math.floor(Math.random()*recent.length)]:ru();
+const test=e=>api('/api/test',e);
+function addLog(e){const d=document.createElement('div');d.textContent=new Date(e.t).toLocaleTimeString()+'  '+e.line;$('log').prepend(d)}
+function showStatus(s){$('lamp').className='lamp '+s.state;$('stText').textContent=s.message;$('viewers').textContent=s.state==='connected'&&s.viewers?`👀 ${s.viewers}`:''}
+function fill(st){for(const k of ['game','lang','seats','admitEvery','voiceGender','music'])$(k).value=st[k];for(const k of ['sound','voice','lite','readComments'])$(k).checked=!!st[k];$('musicVal').textContent=st.music+'%';if(st.username)$('username').value=st.username;$('keyState').textContent=st.hasKey?'✅ key saved':''}
+api('/api/status').then(j=>{showStatus(j.status);fill(j.settings);j.log.forEach(addLog)});
+const ovl=location.origin+'/overlay.html';$('ovl').textContent=ovl;
+$('copy').onclick=()=>navigator.clipboard.writeText(ovl).then(()=>$('copy').textContent='✅ Copied').catch(()=>{});
+$('cform').onsubmit=e=>{e.preventDefault();api('/api/connect',{username:$('username').value}).then(j=>{if(j.error)showStatus({state:'error',message:j.error})})};
+$('disc').onclick=()=>api('/api/disconnect',{});
+const saveSet=()=>api('/api/settings',{game:$('game').value,lang:$('lang').value,seats:+$('seats').value,admitEvery:+$('admitEvery').value,sound:$('sound').checked,voice:$('voice').checked,lite:$('lite').checked,voiceGender:$('voiceGender').value,readComments:$('readComments').checked,music:+$('music').value});
+for(const k of ['game','lang','seats','admitEvery','sound','voice','lite','voiceGender','readComments','music'])$(k).addEventListener('change',saveSet);$('music').addEventListener('input',()=>$('musicVal').textContent=$('music').value+'%');
+$('testVoice').onclick=()=>{const en=$('lang').value==='en';const t=en?'Hello! Welcome to the live game.':'မင်္ဂလာပါ၊ LIVE ဂိမ်းကနေ ကြိုဆိုပါတယ်';const b=$('testVoice');b.textContent='⏳ …';
+  const au=new Audio('/api/tts?'+new URLSearchParams({text:t,lang:en?'en':'mm',g:$('voiceGender').value}));au.onended=()=>b.textContent='✅ အသံ အလုပ်လုပ်ပါတယ်';
+  au.onerror=()=>b.textContent='❌ အသံ service ချိတ်မရပါ (internet စစ်ပါ)';au.play().catch(()=>b.textContent='❌ အသံ service ချိတ်မရပါ');};
+$('saveKey').onclick=()=>api('/api/settings',{signApiKey:$('key').value}).then(()=>{$('key').value='';$('keyState').textContent='✅ key saved'});
+document.querySelector('.grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  const t=b.dataset.t,g=b.dataset.g,c=b.dataset.c;
+  if(t==='join')test({type:'join',user:ru()});if(t==='join5')for(let i=0;i<5;i++)test({type:'join',user:ru()});
+  if(t==='comment')test({type:'comment',user:anyU(),text:['မင်္ဂလာပါ 🙏','VIP ချင်တယ်','ပျံတော့ 🎈','so pretty 😍'][Math.floor(Math.random()*4)]});
+  if(t==='like')test({type:'like',user:anyU(),count:30});if(t==='follow')test({type:'follow',user:anyU()});if(t==='share')test({type:'share',user:ru()});
+  if(g)test({type:'gift',user:anyU(),gift:{...GIFTS[+g],repeat:1}});
+  if(c)api('/api/control',{action:c});
+});
+function ws(){const s=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
+  s.onmessage=e=>{const d=JSON.parse(e.data);if(d.type==='status')showStatus(d.status);if(d.type==='log')addLog(d.entry)};s.onclose=()=>setTimeout(ws,2000)}
+ws();
+}
+</script>
+</body>
+</html>

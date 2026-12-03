@@ -1,0 +1,25 @@
+services:
+  live-games:
+    build: ..
+    container_name: live-games
+    restart: unless-stopped
+    environment:
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+      - DATA_DIR=/data
+      - PORT=3000
+    volumes:
+      - ./data:/data
+    networks:
+      - web
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${TRAEFIK_NETWORK}
+      - traefik.http.routers.live-games.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.live-games.entrypoints=${ENTRYPOINT}
+      - traefik.http.routers.live-games.tls=true
+      - traefik.http.routers.live-games.tls.certresolver=${CERTRESOLVER}
+      - traefik.http.services.live-games.loadbalancer.server.port=3000
+networks:
+  web:
+    external: true
+    name: ${TRAEFIK_NETWORK}

@@ -2,7 +2,11 @@
    Gift tiers (Kar Kar's own for this game): 1–5 small · 6+ medium, skip the line · 51+ large + a dance · 101+ painted twice · 1000+ masterpiece.
    Comment (free) = a quick sketch when no gifts are waiting. The finished portrait is always the original, unedited photo. */
 (function(){
-const W=540,H=960,EZ={x:372,y:478};
+const W=540,H=960,EZ={x:382,y:566};
+/* real 3D background (three.js) — loads once, falls back to the 2D scene if WebGL is missing */
+const BASE=(document.currentScript&&document.currentScript.src)||location.href;let G3=null,G3try=false;
+function g3(a){if(!G3try){G3try=true;import(new URL('../scene3d.js',BASE).href).then(m=>{try{G3=m.create('park',{lite:a.lite})}catch(e){console.warn('3D off',e)}}).catch(e=>console.warn('3D off',e))}return G3}
+const BLUR=(()=>{try{const c=document.createElement('canvas').getContext('2d');c.filter='blur(1px)';return c.filter==='blur(1px)'}catch(e){return false}})();
 const SIZE=[[104,130],[120,150],[150,188],[176,220],[176,220]],BIG=[204,255];
 const TCOL=['#c9b8e6','#8ecae6','#90be6d','#f9844a','#ffd166'];
 const ptier=v=>v<=0?0:v<=5?1:v<=50?2:v<=100?3:4;
@@ -100,12 +104,39 @@ function drawPainter(a){const c=a.ctx,th=a.S.th,O=a.OUT,now=a.now,dance=th.dance
   c.fillStyle='rgba(255,110,110,.35)';[-26,26].forEach(d=>{c.beginPath();c.arc(hx+d,hy+14,7,0,7);c.fill()});
   c.restore();
   // speech bubble
-  if(th.say){const s=th.say,k=Math.min(1,s.t*6);c.save();c.translate(118,322);c.scale(k,k);c.font=a.F(700,18);const w=Math.min(250,c.measureText(s.text).width+30);a.rr(-w/2,-20,w,40,20);c.fillStyle='#fff';c.fill();c.lineWidth=3;c.strokeStyle=O;c.stroke();
+}
+
+function drawSay(a){const c=a.ctx,th=a.S.th,O=a.OUT;
+  if(th.say){const s=th.say,k=Math.min(1,s.t*6);c.save();c.translate(a.S.th.sayAt?a.S.th.sayAt[0]:118,a.S.th.sayAt?a.S.th.sayAt[1]:322);c.scale(k,k);c.font=a.F(700,18);const w=Math.min(250,c.measureText(s.text).width+30);a.rr(-w/2,-20,w,40,20);c.fillStyle='#fff';c.fill();c.lineWidth=3;c.strokeStyle=O;c.stroke();
     c.beginPath();c.moveTo(20,18);c.lineTo(42,40);c.lineTo(34,16);c.fill();c.stroke();c.fillRect(18,13,18,6);a.txt(s.text,0,1,a.fitSize(s.text,18,w-20),'#1d1b2e','center',700);c.restore()}}
+/* ---------- painter puppet from Kar Kar's art (body, 2 arms, 4 faces) ---------- */
+const RIG={feet:[190,812],sb:.53,sh:.72,sa:.36,
+  body:{w:298,h:510,neck:[149,22],shL:[42,104],shR:[256,104]},head:{piv:[143,236]},armR:{piv:[64,28],len:578},armL:{piv:[95,32]}};
+function drawRig(a){const I=a.IMG,body=I['painter/body'],aR=I['painter/armR'],aL=I['painter/armL'];if(!body||!aR||!aL||!I['painter/head0'])return false;
+  const c=a.ctx,th=a.S.th,bt=a.beat,now=a.now,dance=th.dance>0,bow=th.bow>0,{feet,sb,sh,sa}=RIG,B=RIG.body;
+  const breath=Math.sin(now*2.4)*.012,bounce=dance?-Math.abs(Math.sin(bt*Math.PI))*18:0,rot=dance?Math.sin(bt*Math.PI)*.1:0;
+  const bx=feet[0]-B.w/2*sb,by=feet[1]-B.h*sb+bounce;const P=(px,py)=>[bx+px*sb,by+py*sb*(1+breath)+(B.h*sb)*(-breath)];
+  c.save();c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(feet[0],feet[1]+2,78,13,0,0,7);c.fill();
+  c.translate(feet[0],feet[1]);c.rotate(rot);c.translate(-feet[0],-feet[1]);
+  c.save();c.translate(bx,by+bounce*0);c.translate(0,B.h*sb);c.scale(sb,sb*(1+breath));c.translate(0,-B.h);c.drawImage(body,0,0,B.w,B.h);c.restore();
+  // palette arm (in front of the apron)
+  const sL=P(...B.shL);c.save();c.translate(sL[0],sL[1]);c.rotate(dance?-1.9+Math.sin(bt*Math.PI)*.4:-.12+Math.sin(now*1.3)*.04);c.scale(sa,sa);c.drawImage(aL,-RIG.armL.piv[0],-RIG.armL.piv[1]);c.restore();
+  // head + face
+  let face=0;if(th.face&&th.face.t>0)face=th.face.k;else if(dance)face=2;else if(((now*.37)%1)<.05)face=1;const hd=I['painter/head'+face]||I['painter/head0'];
+  const nk=P(...B.neck),tilt=dance?Math.sin(bt*Math.PI)*.18:bow?.12:th.cur&&th.cur.phase==='paint'?.07+Math.sin(now*1.7)*.03:Math.sin(now*.9)*.05;
+  c.save();c.translate(nk[0],nk[1]+Math.sin(now*2.4+.6)*1.5);c.rotate(tilt);c.scale(sh,sh);c.drawImage(hd,-RIG.head.piv[0],-RIG.head.piv[1]);c.restore();
+  // brush arm → tip
+  const sR=P(...B.shR);let tip=th.tipNow||[300,640];if(dance)tip=[sR[0]+40+Math.sin(bt*Math.PI)*20,sR[1]-170];
+  const dx=tip[0]-sR[0],dy=tip[1]-sR[1],d=Math.hypot(dx,dy),an=Math.atan2(dy,dx)-Math.PI/2,sy=Math.max(.72,Math.min(1.32,d/(RIG.armR.len*sa)))*sa;
+  c.save();c.translate(sR[0],sR[1]);c.rotate(an);c.scale(sa,sy);c.drawImage(aR,-RIG.armR.piv[0],-RIG.armR.piv[1]);c.restore();
+  c.restore();th.sayAt=[Math.min(W-130,nk[0]+150),nk[1]-200];return true}
 
 /* ---------- scene ---------- */
 function drawScene(a){const c=a.ctx,th=a.S.th,now=a.now;
   const art=a.IMG['painter/bg'];if(art){c.drawImage(art,0,0,W,H);return}
+  const g=g3(a);if(g){g.render(now,{night:th.galaxy>0?Math.min(1,th.galaxy,(9-th.galaxy)*2):0,wind:th.wind>0?1:0});c.save();if(BLUR&&!a.lite)c.filter='blur(1.1px)';c.drawImage(g.canvas,0,0,W,H);c.restore();
+    if(th.rainbow>0){c.save();c.globalAlpha=Math.min(1,th.rainbow,(6-th.rainbow)*2)*.75;['#ff595e','#ff924c','#ffca3a','#8ac926','#1982c4','#6a4c93'].forEach((col,i)=>{c.strokeStyle=col;c.lineWidth=10;c.beginPath();c.arc(270,560,300-i*10,Math.PI,0);c.stroke()});c.restore()}
+    const vg=c.createLinearGradient(0,0,0,240);vg.addColorStop(0,'rgba(0,0,0,.25)');vg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=vg;c.fillRect(0,0,W,240);return}
   const sky=c.createLinearGradient(0,0,0,600);sky.addColorStop(0,'#5b3a8c');sky.addColorStop(.45,'#c45c9a');sky.addColorStop(.8,'#f6a35a');sky.addColorStop(1,'#fcd581');c.fillStyle=sky;c.fillRect(0,0,W,600);
   if(th.galaxy>0){const k=Math.min(1,th.galaxy,(9-th.galaxy)*2);c.fillStyle=`rgba(10,8,40,${.85*Math.min(1,k)})`;c.fillRect(0,0,W,600);th.stars.forEach(s=>{c.globalAlpha=Math.min(1,k)*(.5+.5*Math.sin(now*3+s.p));c.fillStyle='#fff';c.fillRect(s.x,s.y,s.r,s.r)});c.globalAlpha=1}
   a.glow(300,560,240,'rgba(255,220,140,.55)');
@@ -124,13 +155,14 @@ function drawScene(a){const c=a.ctx,th=a.S.th,now=a.now;
   for(let j=-8;j<=8;j++){c.beginPath();c.moveTo(270+j*30,600);c.lineTo(270+j*110,H);c.stroke()}
   // lamp post
   c.fillStyle='#2b2d42';c.fillRect(508,300,8,300);c.beginPath();c.arc(512,300,14,Math.PI,0);c.fill();a.glow(512,308,44,'rgba(255,220,140,.7)');c.fillStyle='#ffe8a3';c.beginPath();c.arc(512,308,8,0,7);c.fill();
-  // string lights
+}
+function drawLights(a){const c=a.ctx,now=a.now;
   c.strokeStyle='rgba(40,20,20,.6)';c.lineWidth=1.5;c.beginPath();c.moveTo(0,104);c.quadraticCurveTo(270,150,540,104);c.stroke();
   for(let i=0;i<=14;i++){const t=i/14,x=t*540,y=104+(1-Math.pow(2*t-1,2))*23,on=(Math.floor(now*2)+i)%3!==0;if(!a.lite&&on)a.glow(x,y+5,14,'rgba(255,214,102,.7)');c.fillStyle=on?'#ffe08a':'#a88a4a';c.beginPath();c.arc(x,y+5,3.5,0,7);c.fill()}}
 function drawEasel(a){const c=a.ctx,O=a.OUT,th=a.S.th,cur=th.cur,w=cur?cur.w:SIZE[1][0],h=cur?cur.h:SIZE[1][1],top=EZ.y-h/2;
   c.strokeStyle=O;c.lineWidth=4;c.fillStyle='#9c6b3f';
-  [[EZ.x-60,772,EZ.x-12,310],[EZ.x+60,772,EZ.x+12,310]].forEach(([x1,y1,x2,y2])=>{c.beginPath();c.moveTo(x1-7,y1);c.lineTo(x2-5,y2);c.lineTo(x2+5,y2);c.lineTo(x1+7,y1);c.closePath();c.fill();c.stroke()});
-  c.beginPath();c.moveTo(EZ.x-5,EZ.y);c.lineTo(EZ.x+40,780);c.lineTo(EZ.x+52,780);c.lineTo(EZ.x+5,EZ.y);c.fill();c.stroke();
+  [[EZ.x-62,812,EZ.x-12,EZ.y-180],[EZ.x+62,812,EZ.x+12,EZ.y-180]].forEach(([x1,y1,x2,y2])=>{c.beginPath();c.moveTo(x1-7,y1);c.lineTo(x2-5,y2);c.lineTo(x2+5,y2);c.lineTo(x1+7,y1);c.closePath();c.fill();c.stroke()});
+  c.beginPath();c.moveTo(EZ.x-5,EZ.y);c.lineTo(EZ.x+40,800);c.lineTo(EZ.x+52,800);c.lineTo(EZ.x+5,EZ.y);c.fill();c.stroke();
   const shelf=EZ.y+h/2+4;a.rr(EZ.x-w/2-16,shelf,w+32,12,3);c.fill();c.stroke();
   // canvas board
   const gold=cur&&cur.pass===2;c.fillStyle='rgba(0,0,0,.3)';c.fillRect(EZ.x-w/2+6,top+8,w,h);
@@ -205,7 +237,7 @@ function enqueue(a,u,v,isGift){const th=a.S.th;if(th.cur&&th.cur.job.u.id===u.id
 function upgradeCur(a,v){const th=a.S.th,j=th.cur.job,old=j.pt;j.v+=v;j.pt=Math.max(j.pt,ptier(j.v));if(j.pt>=4&&!j.twice)j.twice=true;if(j.pt>=3&&old<3)th.danceAfter=true}
 function nextJob(a){const th=a.S.th;if(th.queue.length)startPaint(a,th.queue.shift(),1);else th.cur=null}
 function finishPass(a){const th=a.S.th,cur=th.cur;cur.ag.save();cur.ag.globalAlpha=1;cur.ag.drawImage(cur.src.c,0,0);cur.ag.restore();cur.fin=0;cur.phase='show';cur.t=0;
-  th.say={text:a.pick(a.T().done),t:0};th.bow=1.6;a.sfx.chime();a.burst(EZ.x,EZ.y,cur.pass===2?90:40);
+  th.say={text:a.pick(a.T().done),t:0};th.bow=1.6;th.face={k:a.pick([1,2]),t:2.2};a.sfx.chime();a.burst(EZ.x,EZ.y,cur.pass===2?90:40);
   if(cur.job.pt>=3||th.danceAfter){th.dance=Math.max(th.dance,3.5);th.danceAfter=false}
   if(cur.pass===2||(!cur.job.twice&&cur.job.pt<4))a.announce(a.say2(a.T().sayDone,{name:cur.job.u.name}),3);
   if(cur.pass===2&&cur.job.huge){a.S.banner={big:a.T().master,sub:'👑 '+a.short(cur.job.u.name,14),t:0,dur:4,col:'#ffd166'};a.photoRain(cur.job.u,30);a.S.flash=.6;a.S.shake=.5;a.drop&&a.drop()}}
@@ -228,7 +260,7 @@ function doFx(a,k,u){const th=a.S.th,P=a.P,L=a.T(),lite=a.lite,n=x=>lite?Math.ce
 LiveGame.register({
  id:'painter',icon:'🎨',audience:'intl',custom:true,name:{mm:'ပန်းချီ စတူဒီယို',en:'Portrait Studio'},
  music:{bpm:100,key:65,mode:'major',prog:[0,5,3,4],lead:'triangle',arp:'sine',bass:'triangle',drums:'groove',swing:1,density:.45,pad:'sine'},
- art:['bg'],
+ art:['bg','body','armL','armR','head0','head1','head2','head3'],
  colors:{page:{bg:'#1a0f0a',card:'#2a1a12',line:'#4a2f20',btn:'#3a2418',accent:'#d62839',mute:'#e9c79a'}},
  TX:{
   mm:{title:'🎨 ပန်းချီ စတူဒီယို',waiting:'ယောက် စောင့်နေ',skip:'6+ coins ဆို ရှေ့ကျော်',now:'ဆွဲနေ',next:'နောက်',menuTitle:'🎁 GIFT',
@@ -248,7 +280,7 @@ LiveGame.register({
    fxTip:{kiss:'🌹 Merci!',confetti:'🎉 Confetti!',hearts:'💖 Love rain!',dance:'💃 Dance time!',petals:'🌸 Flower rain!',rainbow:'🌈 Rainbow!',corgi:'🐶 Puppy run!',wind:'💨 Windy!',fireworks:'🎆 Fireworks!',galaxy:'🌌 Starry night!',gold:'✨ Gold rain!'},
    sayDone:'Voilà! {name}, your portrait is ready!',sayGift:['','Thank you {name} for the {gift}! A portrait for you.','Thanks {name}! You skipped the line!','Wow {name}! A large portrait and a dance!',"Incredible {name}! You'll be painted twice!"]}},
  comments:['me me me 🙏','paint me pls','so cool 😍','hi from Thailand 👋','ဆွဲပေးပါ 🎨'],
- init(a){Object.assign(a.S.th,{queue:[],cur:null,gal:[],seq:0,done:0,dance:0,bow:0,wind:0,rainbow:0,galaxy:0,fw:0,corgi:null,say:null,tip:null,free:true,danceAfter:false,tipNow:[300,560],
+ init(a){Object.assign(a.S.th,{queue:[],cur:null,gal:[],seq:0,done:0,dance:0,bow:0,wind:0,rainbow:0,galaxy:0,fw:0,corgi:null,say:null,tip:null,free:true,danceAfter:false,tipNow:[300,640],
    stars:Array.from({length:90},(_,i)=>({x:(i*137.5)%540,y:(i*71.3)%580,r:(i%3)*.6+.8,p:i}))})},
  someUser(a){const q=a.S.th.queue;return q.length?a.pick(q).u:null},
  on(a,type,u,o){const th=a.S.th,L=a.T();
@@ -259,20 +291,20 @@ LiveGame.register({
   if(type==='share'){for(let i=0;i<10;i++)a.burst(a.rnd(60,480),a.rnd(300,700),6);return}
   if(type==='gift'){const pt=ptier(o.v);enqueue(a,u,o.v,true);const j=th.queue.find(x=>x.u.id===u.id)||(th.cur&&th.cur.job.u.id===u.id?th.cur.job:null);
    if(j&&o.v>=1000){j.huge=true;j.twice=true;j.pt=4}if(j&&j.pt>=4)j.twice=true;
-   a.announce(a.say2(L.sayGift[Math.max(1,pt)],{name:u.name,gift:o.name}),4+pt);a.sfx.fan(Math.min(4,pt));
+   a.announce(a.say2(L.sayGift[Math.max(1,pt)],{name:u.name,gift:o.name}),4+pt);th.face={k:pt>=3?3:2,t:1.4};a.sfx.fan(Math.min(4,pt));
    const k=fxFor(o.name);doFx(a,k,u);
    if(pt>=2&&!k)a.burst(42,420,30);if(o.v>=1000){a.S.banner={big:'👑 '+a.short(u.name,14),sub:o.emoji+' '+o.name,t:0,dur:3,col:'#ffd166'};a.photoRain(u,24);a.S.shake=.6}
    if(!th.cur)nextJob(a);return}
   if(type==='fill'){for(let i=0;i<10;i++){const n=['MgMg','Su Su','Ko Aung','Thiri','Jessi','Tom','Aye Aye','Nilar','Leo','Mia'][i];enqueue(a,a.U({id:'fill_'+n+Math.random(),name:n}),0,false)}if(!th.cur)nextJob(a);return}
   if(type==='control'&&o.action==='launch'&&th.cur&&th.cur.phase==='paint'){th.cur.t=th.cur.dur}},
  update(a,dt){const th=a.S.th;
-  ['dance','bow','wind','rainbow','galaxy','fw'].forEach(k=>th[k]=Math.max(0,th[k]-dt));
+  ['dance','bow','wind','rainbow','galaxy','fw'].forEach(k=>th[k]=Math.max(0,th[k]-dt));if(th.face)th.face.t-=dt;
   if(th.say){th.say.t+=dt;if(th.say.t>2.4)th.say=null}if(th.tip){th.tip.t+=dt;if(th.tip.t>2.6)th.tip=null}
   if(th.corgi){th.corgi.x+=240*dt;if(th.corgi.x>W+80)th.corgi=null}
   if(th.fw>0&&Math.random()<dt*4)a.burst(a.rnd(60,480),a.rnd(140,380),50);
   th.gal.forEach(g=>{if(g.fly<1)g.fly=Math.min(1,g.fly+dt*1.3)});
   if(!th.cur&&th.queue.length)nextJob(a);
-  const cur=th.cur;let tip=[300+Math.sin(a.now*1.5)*8,560+Math.cos(a.now*1.7)*6];
+  const cur=th.cur;let tip=[262+Math.sin(a.now*1.5)*8,700+Math.cos(a.now*1.7)*6];
   if(cur){const ph=cur.src.ver;if(cur.phase==='paint'&&photo(cur.job.u).ver!==ph)buildPat(cur);
    if(cur.phase==='paint'){if(th.dance<=0)cur.t+=dt;const f=cur.t/cur.dur,N=cur.strokes.length;
     if(f<.1)sketchLines(cur,f/.1);
@@ -281,7 +313,7 @@ LiveGame.register({
     cur.fin=f>.85?Math.min(1,(f-.85)/.15):0;if(f>=1)finishPass(a)}
    else if(cur.phase==='show'){if(th.dance<=0||cur.t<1)cur.t+=dt;if(cur.t>(cur.job.huge&&cur.pass===2?4:2.6)){cur.phase='fly';cur.t=0;toGallery(a)}}}
   const tn=th.tipNow;tn[0]+=(tip[0]-tn[0])*Math.min(1,dt*14);tn[1]+=(tip[1]-tn[1])*Math.min(1,dt*14)},
- draw(a){drawScene(a);drawGallery(a);drawTable(a);drawEasel(a);drawPainter(a);drawCorgi(a);drawQueue(a);drawTicker(a)},
+ draw(a){drawScene(a);drawLights(a);drawGallery(a);drawEasel(a);if(!drawRig(a))drawPainter(a);drawSay(a);drawCorgi(a);drawQueue(a);drawTicker(a)},
  drawHud
 });
 })();

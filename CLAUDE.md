@@ -16,6 +16,7 @@ Kar Kar makes the decisions. You plan, write code, and call the other AIs from t
 - `public/themes/*.js` — one file per game (balloon, teashop, nightmarket = Myanmar; concert, rocket, redcarpet = International; painter, dj = custom games).
 - Custom games (`custom:true`, e.g. painter, dj) skip the queue/seat engine: they get every event in `on(api,type,user,opts)` and draw everything in `draw`/`drawHud`/`drawTop`. The engine still gives them music, voice, particles, avatars, test panel and the server bridge. DJ music uses `music.sections` (groove → break → build → DROP) and `playlist:10` (`assets/dj/bgm1..10.mp3`). A theme registers with `LiveGame.register({...})` and draws its own scene, destination, hand item, card style, Huge art and finale.
 - To add a game: copy a theme file, change `id`, texts and drawing, add a `<script>` line in overlay.html, add the id to `GAMES` in server.js and to the select in control.html.
+- 3D: `public/scene3d.js` builds the three.js scenes (`park` for painter, `club` for dj); three.js is vendored in `public/vendor/` (MIT). Themes render it to an offscreen WebGL canvas and draw it under the 2D layer; if WebGL fails they fall back to the 2D scene.
 - Music: each theme has a `music:{bpm,key,mode,prog,...}` block played by the engine's WebAudio sequencer; `public/assets/<game>/bgm.mp3` overrides it. Never use copyrighted songs.
 - Voice: `server.js` `/api/tts` uses msedge-tts (my-MM-NilarNeural / ThihaNeural, en-US Aria / Guy). Announcer lines are `sayWelcome`, `sayGift`, `sayFollow`, `sayFull`, `sayComment` in the TX texts.
 - `public/assets/<game>/*.png` — optional art listed in the theme's `art` array. If a file exists the game draws it; if not, it draws the built-in shapes.
@@ -51,6 +52,8 @@ Grok cannot be called from here. When a short video clip is useful (intro, round
 | `public/assets/balloon/bg.png` | 1024×1536 | Night festival field. Sky top 60%, hills at ~62%, empty grass bottom 34%. No people, no balloons, no text. |
 | `public/assets/balloon/balloon.png` | 1024×1024, transparent | One hot air balloon (envelope + small burner skirt), **no basket**, centered, empty middle area for a round photo badge. |
 | `public/assets/teashop/bg.png` | 1024×1536 | Myanmar tea shop interior. Top 45%: green tiled wall. Rest: warm terracotta tile floor. **Empty — no counter, tables, people or text** (the game draws those). |
+| `public/assets/painter/body.png, armL.png, armR.png, head0-3.png` | parts | Painter puppet (Kar Kar's character). Pivots are in `RIG` in themes/painter.js. head0 normal, head1 eyes closed, head2 grin, head3 surprised. |
+| `public/assets/dj/s01-s12.png` | ~300px tall, transparent | Original sticker dancers (made in ChatGPT). Anchored at bottom-center. |
 
 Style for all art: cute, colorful 2D cartoon game art, soft gradients, warm light, clean shapes, consistent across both games.
 

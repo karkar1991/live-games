@@ -1,0 +1,49 @@
+@font-face { font-family: Fredoka; src: url(../../vendor/fonts/Fredoka.ttf); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: Orbitron; src: url(../../vendor/fonts/Orbitron.ttf); font-weight: 400 900; font-display: swap; }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+#stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; overflow: hidden; font-family: Fredoka, sans-serif; color: #fff; }
+#gl { position: absolute; inset: 0; width: 1080px; height: 1920px; display: block; }
+#ui { position: absolute; inset: 0; pointer-events: none; }
+.panel { background: linear-gradient(180deg, rgba(28,14,48,.86), rgba(12,8,24,.82)); border: 3px solid rgba(245,197,66,.8); border-radius: 28px; box-shadow: 0 0 28px rgba(245,197,66,.28); }
+.small { font-size: 22px; letter-spacing: 3px; color: #ffd76a; font-weight: 700; }
+#hud-top { position: absolute; left: 36px; right: 36px; top: 36px; min-height: 168px; display: flex; align-items: center; padding: 22px 32px; box-sizing: border-box; gap: 20px; }
+.mid { flex: 1; }
+.kicker { font-family: Orbitron; font-weight: 800; font-size: 22px; letter-spacing: 4px; color: #ff8ec8; }
+#title { font-family: Orbitron; font-weight: 900; font-size: 52px; letter-spacing: 1px; line-height: 1.05; }
+#now { margin-top: 6px; font-size: 28px; color: #ffe9a8; font-weight: 600; }
+.rounds { text-align: right; min-width: 180px; }
+#round { font-family: Orbitron; font-weight: 900; font-size: 64px; line-height: 1; }
+.acts { font-size: 24px; color: #ffd76a; font-weight: 700; }
+#judge-row { position: absolute; left: 36px; right: 36px; top: 224px; display: flex; gap: 14px; justify-content: center; }
+.j { flex: 1; background: rgba(16,8,32,.72); border: 2px solid rgba(255,255,255,.2); border-radius: 18px; padding: 10px 8px 8px; text-align: center; }
+.j b { display: block; font-size: 26px; letter-spacing: 1px; }
+.j i { display: block; min-height: 28px; font-style: normal; font-family: Orbitron; font-weight: 800; font-size: 22px; color: #7dffb2; }
+.j.guest { border-color: #ffd76a; box-shadow: 0 0 16px rgba(255,215,106,.45); }
+#applause { position: absolute; left: 28px; top: 360px; width: 108px; height: 520px; display: flex; flex-direction: column; align-items: center; padding: 16px 0; box-sizing: border-box; }
+#ap-tube { position: relative; flex: 1; width: 36px; margin-top: 12px; background: rgba(255,255,255,.12); border-radius: 18px; overflow: hidden; border: 2px solid rgba(255,255,255,.25); }
+#ap-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 12%; background: linear-gradient(0deg, #ff4d8d, #ffd76a); box-shadow: 0 0 18px #ffd76a; }
+#votes { position: absolute; right: 28px; top: 360px; width: 230px; padding: 16px 16px 18px; box-sizing: border-box; }
+#vote-bar { height: 22px; margin: 14px 0 8px; background: #5a2048; border-radius: 11px; overflow: hidden; }
+#vote-up { height: 100%; width: 50%; background: linear-gradient(90deg, #7dffb2, #ffd76a); }
+#vote-nums { font-family: Orbitron; font-weight: 800; font-size: 28px; }
+#vote-nums .dim { color: #c9b8e6; }
+#n-down { color: #ff8ec8; }
+#vote-note { margin-top: 6px; font-size: 20px; font-weight: 700; color: #ffe9a8; letter-spacing: 1px; }
+#gold-pill { position: absolute; right: 28px; top: 620px; padding: 12px 16px; font-family: Orbitron; font-weight: 800; font-size: 22px; letter-spacing: 1px; color: #ffe08a; }
+#gold-pill b { font-size: 32px; color: #fff; }
+#q-extra { position: absolute; left: 0; right: 0; bottom: 168px; text-align: center; font-family: Orbitron; font-weight: 800; font-size: 36px; color: #ffe08a; text-shadow: 0 2px 8px #000; }
+#hints { position: absolute; left: 24px; right: 24px; bottom: 36px; display: flex; justify-content: center; gap: 10px; }
+.chip { background: rgba(12,8,24,.78); border: 2px solid rgba(245,197,66,.45); border-radius: 999px; padding: 10px 16px; font-size: 22px; font-weight: 600; }
+#banners { position: absolute; inset: 0; }
+.banner { position: absolute; left: 50%; display: flex; align-items: center; gap: 16px; padding: 18px 36px; border-radius: 999px; font-size: 36px; font-weight: 700; white-space: nowrap; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.banner .sub { display: block; font-size: 24px; font-weight: 600; opacity: .95; }
+.banner.follow { background: linear-gradient(90deg, #ff3d7f, #ff7ab8); }
+.banner.info { background: linear-gradient(90deg, #5b2dff, #49d6ff); }
+.banner.gold, .banner.gift { background: linear-gradient(90deg, #e8a317, #ffe27a); color: #3a2400; }
+.banner.big { font-family: Orbitron; font-size: 42px; font-weight: 900; letter-spacing: 1px; }
+#feed { position: absolute; width: 0; height: 0; overflow: hidden; }
+#card { position: absolute; left: 80px; right: 80px; top: 420px; opacity: 0; }
+#fade { position: absolute; inset: 0; background: #140818; opacity: 0; }
+#loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, #3a1868, #140818 70%); }
+#loading .t { font-family: Orbitron; font-weight: 900; font-size: 64px; letter-spacing: 2px; }
+#load-msg { margin-top: 16px; font-size: 32px; color: #ffd76a; }

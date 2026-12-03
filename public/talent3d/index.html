@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>3D Talent Show</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl"></canvas>
+  <div id="ui">
+    <div id="hud-top" class="panel">
+      <div class="mid">
+        <div class="kicker">LIVE AUDITIONS</div>
+        <div id="title">3D TALENT SHOW</div>
+        <div id="now">Waiting for the first audition</div>
+      </div>
+      <div class="rounds">
+        <div class="small">ROUND</div>
+        <div id="round">1</div>
+        <div class="acts">ACTS <span id="act-n">0</span>/<span id="act-max">8</span></div>
+      </div>
+    </div>
+    <div id="judge-row">
+      <div class="j" id="j0"><b id="jn0">MIRA</b><i id="jc0"></i></div>
+      <div class="j" id="j1"><b id="jn1">OTTO</b><i id="jc1"></i></div>
+      <div class="j" id="j2"><b id="jn2">LILA</b><i id="jc2"></i></div>
+    </div>
+    <div id="applause" class="panel">
+      <div class="small">APPLAUSE</div>
+      <div id="ap-tube"><div id="ap-fill"></div></div>
+    </div>
+    <div id="votes" class="panel">
+      <div class="small">VOTES</div>
+      <div id="vote-bar"><div id="vote-up"></div></div>
+      <div id="vote-nums"><span id="n-up">0</span> <span class="dim">/</span> <span id="n-down">0</span></div>
+      <div id="vote-note">WAITING</div>
+    </div>
+    <div id="gold-pill" class="panel">GOLDEN <b id="gold-n">0</b></div>
+    <div id="q-extra"></div>
+    <div id="hints">
+      <div class="chip">Join sits in the audience</div>
+      <div class="chip">Comment joins the queue</div>
+      <div class="chip">Like raises applause</div>
+    </div>
+    <div id="banners"></div>
+    <div id="feed"></div>
+    <div id="card" class="panel"></div>
+    <div id="fade"></div>
+    <div id="loading"><div class="t">3D TALENT SHOW</div><div id="load-msg">Lighting the stage…</div></div>
+  </div>
+</div>
+<script type="module" src="js/boot.js"></script>
+</body>
+</html>

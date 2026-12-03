@@ -15,7 +15,7 @@ const PORT = Number(process.env.PORT || 3000);
 const DATA_DIR = process.env.DATA_DIR || __dirname;
 try { fs.mkdirSync(DATA_DIR, { recursive: true }); } catch {}
 const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
-const GAMES = ['balloon', 'teashop', 'nightmarket', 'concert', 'rocket', 'redcarpet'];
+const GAMES = ['balloon', 'teashop', 'nightmarket', 'concert', 'rocket', 'redcarpet', 'painter', 'dj'];
 
 const DEFAULTS = { username: '', game: 'balloon', lang: 'mm', seats: 30, admitEvery: 4, lite: false, sound: true, music: 40, voice: true, voiceGender: 'female', readComments: false, signApiKey: '' };
 let settings = { ...DEFAULTS };
@@ -68,7 +68,8 @@ function setStatus(s) { status = { ...status, ...s }; broadcast({ type: 'status'
 const userOf = u => ({
   id: String(u?.uniqueId || u?.userId || 'guest'),
   name: String(u?.nickname || u?.uniqueId || 'guest').slice(0, 30),
-  pic: u?.profilePicture?.url?.[0] || u?.profilePictureMedium?.url?.[0] || ''
+  pic: u?.profilePicture?.url?.[0] || u?.profilePictureMedium?.url?.[0] || '',
+  picBig: u?.profilePictureLarge?.url?.[0] || u?.profilePictureMedium?.url?.[0] || u?.profilePicture?.url?.[0] || ''
 });
 
 // likes arrive very often: batch them per user each second

@@ -13,7 +13,8 @@ Kar Kar makes the decisions. You plan, write code, and call the other AIs from t
 - `public/control.html` — control panel (connect, test buttons, settings, game picker).
 - `public/overlay.html` — the OBS page; loads the engine and all themes, shows the game chosen in settings.
 - `public/engine.js` — shared engine: queue, VIP lane, gift tiers, ticket cards, Huge takeover, finale, test panel, server bridge.
-- `public/themes/*.js` — one file per game (balloon, teashop, nightmarket = Myanmar; concert, rocket, redcarpet = International). A theme registers with `LiveGame.register({...})` and draws its own scene, destination, hand item, card style, Huge art and finale.
+- `public/themes/*.js` — one file per game (balloon, teashop, nightmarket = Myanmar; concert, rocket, redcarpet = International; painter, dj = custom games).
+- Custom games (`custom:true`, e.g. painter, dj) skip the queue/seat engine: they get every event in `on(api,type,user,opts)` and draw everything in `draw`/`drawHud`/`drawTop`. The engine still gives them music, voice, particles, avatars, test panel and the server bridge. DJ music uses `music.sections` (groove → break → build → DROP) and `playlist:10` (`assets/dj/bgm1..10.mp3`). A theme registers with `LiveGame.register({...})` and draws its own scene, destination, hand item, card style, Huge art and finale.
 - To add a game: copy a theme file, change `id`, texts and drawing, add a `<script>` line in overlay.html, add the id to `GAMES` in server.js and to the select in control.html.
 - Music: each theme has a `music:{bpm,key,mode,prog,...}` block played by the engine's WebAudio sequencer; `public/assets/<game>/bgm.mp3` overrides it. Never use copyrighted songs.
 - Voice: `server.js` `/api/tts` uses msedge-tts (my-MM-NilarNeural / ThihaNeural, en-US Aria / Guy). Announcer lines are `sayWelcome`, `sayGift`, `sayFollow`, `sayFull`, `sayComment` in the TX texts.
@@ -56,7 +57,9 @@ Style for all art: cute, colorful 2D cartoon game art, soft gradients, warm ligh
 ## Hard rules
 - Never put a viewer's photo or name on religious objects (pagodas, Buddha images, monks, temple bells).
 - Never edit or AI-change a viewer's real face. Photos are shown only as round badges.
+  - Exception (Kar Kar's choice, Dec 2026): Portrait Studio shows the photo in a rectangular painting frame, revealed by brush strokes; the finished portrait must be the original, unedited photo.
 - No gambling mechanics (no paying for random prizes, no betting).
 - Keep the 4 gift tiers: Small 1–9, Medium 10–99, Big 100–999, Huge 1000+ coins.
+  - Exception: Portrait Studio uses Kar Kar's own tiers — 1–5 small, 6+ medium (skip the line), 51+ large + dance, 101+ painted twice, 1000+ masterpiece.
 - Test after every change: start the server, press the test buttons, and make sure the browser console has no errors.
 - Keep a backup before replacing a file in `public/assets` (copy to `public/assets/_old/`).

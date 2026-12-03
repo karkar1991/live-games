@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>3D Airport Boarding</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl"></canvas>
+  <div id="ui">
+    <div id="board" class="panel">
+      <div class="kicker">DEPARTURES</div>
+      <div class="rowline">
+        <div id="city">SYDNEY</div>
+        <div class="gate"><span>GATE</span><b id="gate">A16</b></div>
+      </div>
+      <div class="meta">
+        <div><span>FLIGHT</span><b id="flight">SL 842</b></div>
+        <div><span>BOARDED</span><b id="count">0/8</b></div>
+        <div><span>STATUS</span><b id="status">BOARDING</b></div>
+      </div>
+      <div id="bar"><div id="fill"></div></div>
+    </div>
+    <div id="hints">
+      <div class="chip">💬 Comment = <b>Board</b></div>
+      <div class="chip">❤️ Like = <b>Cheer</b></div>
+      <div class="chip">🎁 Gift = <b>Business</b></div>
+    </div>
+    <div id="pass" class="panel">
+      <div class="pk">BOARDING PASS</div>
+      <img id="pass-av" alt="">
+      <div>
+        <b id="pass-name">Passenger</b>
+        <div id="pass-seat">12A · ECONOMY</div>
+        <div id="pass-to">SYDNEY · SL 842</div>
+      </div>
+    </div>
+    <div id="banners"></div>
+    <div id="feed"></div>
+    <div id="card" class="panel"></div>
+    <div id="fade"></div>
+    <div id="loading"><div class="t">SKYLINE AIRPORT</div><div>Opening the gate…</div></div>
+  </div>
+</div>
+<script type="module" src="js/boot.js"></script>
+</body>
+</html>

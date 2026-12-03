@@ -1,0 +1,6 @@
+Fredoka, Lilita One, and Oswald are bundled in this folder under the SIL Open Font License, Version 1.1.
+Copyright belongs to their respective authors (Fredoka Project Authors; Juan Montoreano; Vernon Adams).
+The license text is at https://openfontlicense.org
+
+Orbitron is bundled under the SIL Open Font License 1.1. Copyright 2018 The Orbitron Project Authors.
+https://openfontlicense.org

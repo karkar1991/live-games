@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Space Station 3D — TikTok LIVE game demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl"></canvas>
+  <div id="ui">
+    <div id="hud-top" class="panel">
+      <img id="dest-icon" alt="">
+      <div class="col mid">
+        <div class="label">MISSION <span id="mission-no">#01</span></div>
+        <div class="dest-row"><span class="small">DESTINATION</span></div>
+        <div id="dest-name">MOON</div>
+        <div id="dest-sub" class="small">Earth's Moon</div>
+      </div>
+      <div class="col crew">
+        <div class="small">CREW</div>
+        <div id="crew-count"><span id="crew-n">0</span><span class="slash">/</span><span id="crew-max">20</span></div>
+      </div>
+      <div id="crew-bar"><div id="crew-fill"></div></div>
+    </div>
+    <div id="hints">
+      <div class="chip"><span class="emo">💬</span> Comment = <b>Join crew</b></div>
+      <div class="chip"><span class="emo">❤️</span> Like = <b>Fuel</b></div>
+      <div class="chip"><span class="emo">🎁</span> Gift = <b>Upgrade</b></div>
+    </div>
+    <div id="fuel" class="panel">
+      <div class="small">FUEL</div>
+      <div id="fuel-tube"><div id="fuel-fill"><div id="fuel-bubbles"></div></div><div class="ticks"></div></div>
+      <div id="fuel-pct">0%</div>
+    </div>
+    <div id="upgrades">
+      <div class="upg" data-l="1"><div class="ic">✨</div><div>NEON<br>PAINT</div></div>
+      <div class="upg" data-l="2"><div class="ic">🚀</div><div>TWIN<br>BOOST</div></div>
+      <div class="upg" data-l="3"><div class="ic">👑</div><div>GOLD<br>WINGS</div></div>
+      <div class="upg" data-l="4"><div class="ic">🛡️</div><div>ENERGY<br>SHIELD</div></div>
+    </div>
+    <div id="telemetry" class="panel">
+      <div><span class="small">ALTITUDE</span><b id="alt">0.0 km</b></div>
+      <div><span class="small">SPEED</span><b id="spd">0 km/h</b></div>
+    </div>
+    <div id="banners"></div>
+    <div id="countdown"></div>
+    <div id="feed"></div>
+    <div id="card" class="panel"></div>
+    <div id="flash"></div>
+    <div id="fade"></div>
+    <div id="loading"><div class="t">SPACE STATION</div><div id="load-msg">Building planets…</div></div>
+  </div>
+</div>
+<script type="module" src="js/boot.js"></script>
+</body>
+</html>

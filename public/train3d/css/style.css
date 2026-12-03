@@ -1,0 +1,46 @@
+@font-face { font-family: Fredoka; src: url(../../vendor/fonts/Fredoka.ttf); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: Orbitron; src: url(../../vendor/fonts/Orbitron.ttf); font-weight: 400 900; font-display: swap; }
+html, body { margin: 0; height: 100%; background: #071018; overflow: hidden; }
+#stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; overflow: hidden; font-family: Fredoka, sans-serif; color: #fff; }
+#gl { position: absolute; inset: 0; width: 1080px; height: 1920px; display: block; }
+#ui { position: absolute; inset: 0; pointer-events: none; }
+.panel { background: linear-gradient(180deg, rgba(18, 42, 74, 0.9), rgba(10, 24, 44, 0.88)); border: 4px solid rgba(255, 214, 102, 0.85); border-radius: 36px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28); }
+#board { position: absolute; left: 36px; right: 36px; top: 48px; padding: 26px 36px 30px; }
+.kicker { font-family: Orbitron, sans-serif; letter-spacing: 6px; color: #ffd56a; font-size: 26px; font-weight: 800; }
+#city { font-family: Orbitron, sans-serif; font-weight: 900; font-size: 84px; line-height: 1; letter-spacing: 2px; text-shadow: 0 6px 0 rgba(0, 0, 0, 0.25); }
+.meta { display: flex; justify-content: space-between; margin-top: 12px; }
+.meta span { display: block; color: #9fd0ff; letter-spacing: 2px; font-size: 22px; }
+.meta b { font-family: Orbitron, sans-serif; font-size: 40px; }
+#bar { margin-top: 16px; height: 16px; border-radius: 10px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+#fill { height: 100%; width: 0; background: linear-gradient(90deg, #ffd56a, #ff7a3c); }
+#hints { position: absolute; top: 340px; left: 28px; right: 28px; display: flex; justify-content: center; gap: 12px; }
+.chip { background: rgba(8, 20, 36, 0.72); border: 2px solid rgba(255, 255, 255, 0.2); border-radius: 40px; padding: 10px 18px; font-size: 26px; }
+.chip b { color: #ffd56a; }
+#banners { position: absolute; inset: 0; }
+.banner { position: absolute; left: 50%; display: flex; align-items: center; gap: 18px; padding: 16px 32px 16px 16px; border-radius: 60px; font-size: 36px; font-weight: 650; white-space: nowrap; }
+.banner img { width: 84px; height: 84px; border-radius: 50%; border: 4px solid #fff; object-fit: cover; }
+.banner .sub { display: block; font-size: 26px; font-weight: 500; opacity: 0.95; }
+.banner.follow { background: linear-gradient(90deg, #ff3d7f, #ff8ab8); }
+.banner.gift { background: linear-gradient(90deg, #7b3dff, #ffb43d); }
+.banner.info { background: linear-gradient(90deg, #1458c8, #2ec6ff); }
+.banner.big { font-family: Orbitron, sans-serif; font-size: 48px; font-weight: 900; }
+#toot { position: absolute; left: 50%; top: 520px; font-family: Orbitron, sans-serif; font-weight: 900; font-size: 92px; letter-spacing: 6px; color: #fff; text-shadow: 0 8px 0 #c23b3b, 0 0 30px rgba(255, 210, 80, 0.8); opacity: 0; visibility: hidden; }
+#feed { position: absolute; left: 28px; bottom: 80px; width: 640px; height: 340px; }
+.fi { position: absolute; left: 0; bottom: 0; display: flex; align-items: center; gap: 12px; background: rgba(8, 18, 32, 0.72); border-radius: 40px; padding: 8px 22px 8px 8px; font-size: 28px; }
+.fi img { width: 56px; height: 56px; border-radius: 50%; }
+.fi b { color: #9fd0ff; margin-right: 8px; }
+.fi.gift b { color: #ffd56a; }
+#card { position: absolute; left: 70px; right: 70px; top: 380px; padding: 36px 40px; text-align: center; opacity: 0; }
+#card h1 { margin: 0; font-family: Orbitron, sans-serif; font-size: 84px; letter-spacing: 4px; color: #ffe7a0; }
+#card .sub { font-size: 32px; color: #c5e4ff; margin: 8px 0 18px; }
+#card .lb { font-family: Orbitron, sans-serif; letter-spacing: 4px; color: #ffd56a; margin-bottom: 12px; }
+.row { display: flex; align-items: center; gap: 16px; background: rgba(255, 255, 255, 0.08); border-radius: 22px; padding: 10px 18px; margin-bottom: 10px; text-align: left; font-size: 34px; }
+.row .rk { font-family: Orbitron, sans-serif; width: 48px; color: #ffd56a; }
+.row img { width: 64px; height: 64px; border-radius: 50%; }
+.row .nm { flex: 1; }
+.row i { margin-left: 8px; font-style: normal; font-size: 18px; background: #ffd56a; color: #4a3200; border-radius: 8px; padding: 2px 8px; }
+.row .sc { font-family: Orbitron, sans-serif; color: #ffe7a0; }
+#card .next { margin-top: 12px; color: #c5e4ff; font-size: 30px; }
+#fade { position: absolute; inset: 0; background: #071018; opacity: 0; }
+#loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #12304e; font-size: 36px; }
+#loading .t { font-family: Orbitron, sans-serif; font-size: 64px; letter-spacing: 4px; margin-bottom: 12px; }

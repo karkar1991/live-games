@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>3D World Train Tour</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl"></canvas>
+  <div id="ui">
+    <div id="board" class="panel">
+      <div class="kicker">DEPARTURES</div>
+      <div id="city">PARIS</div>
+      <div class="meta">
+        <div><span>TRAIN</span><b id="tno">WT 101</b></div>
+        <div><span>PLATFORM</span><b id="plat">3</b></div>
+        <div><span>BOARDED</span><b id="count">0/8</b></div>
+      </div>
+      <div id="bar"><div id="fill"></div></div>
+    </div>
+    <div id="hints">
+      <div class="chip">💬 Comment = <b>Board</b></div>
+      <div class="chip">❤️ Like = <b>Whistle</b></div>
+      <div class="chip">🎁 Gift = <b>First Class</b></div>
+    </div>
+    <div id="banners"></div>
+    <div id="toot">TOOT!</div>
+    <div id="feed"></div>
+    <div id="card" class="panel"></div>
+    <div id="fade"></div>
+    <div id="loading"><div class="t">WORLD TRAIN</div><div>Rolling into the station…</div></div>
+  </div>
+</div>
+<script type="module" src="js/boot.js"></script>
+</body>
+</html>

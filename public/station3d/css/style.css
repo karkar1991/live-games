@@ -1,0 +1,72 @@
+@font-face { font-family: Fredoka; src: url(../../vendor/fonts/Fredoka.ttf); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: Orbitron; src: url(../../vendor/fonts/Orbitron.ttf); font-weight: 400 900; font-display: swap; }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+#stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; overflow: hidden; font-family: Fredoka, 'Noto Color Emoji', sans-serif; color: #fff; }
+#gl { position: absolute; inset: 0; width: 1080px; height: 1920px; display: block; }
+#ui { position: absolute; inset: 0; pointer-events: none; }
+.emo { font-family: 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif; }
+.panel { background: linear-gradient(180deg, rgba(14,24,64,0.82), rgba(8,12,36,0.82)); border: 3px solid rgba(110,220,255,0.75); border-radius: 34px; box-shadow: 0 0 30px rgba(60,190,255,0.35), inset 0 0 24px rgba(80,200,255,0.15); }
+.small { font-size: 26px; letter-spacing: 3px; color: #8fdcff; font-weight: 600; }
+#hud-top { position: absolute; left: 40px; right: 40px; top: 60px; height: 230px; display: flex; align-items: center; padding: 0 34px 26px; box-sizing: border-box; }
+#dest-icon { width: 160px; height: 160px; margin-right: 26px; filter: drop-shadow(0 0 18px rgba(140,220,255,0.6)); }
+.col.mid { flex: 1; }
+.label { font-family: Orbitron; font-weight: 800; font-size: 30px; letter-spacing: 4px; color: #ffe27a; }
+#dest-name { font-family: Orbitron; font-weight: 900; font-size: 76px; line-height: 1; letter-spacing: 3px; text-shadow: 0 0 22px rgba(120,220,255,0.8); }
+#dest-sub { margin-top: 6px; color: #b8c9ff; letter-spacing: 1px; text-transform: none; font-weight: 500; }
+.col.crew { text-align: center; min-width: 210px; }
+#crew-count { font-family: Orbitron; font-weight: 900; font-size: 78px; line-height: 1.05; display: inline-block; }
+#crew-count .slash, #crew-max { color: #7aa6d9; font-size: 48px; }
+#crew-bar { position: absolute; left: 34px; right: 34px; bottom: 22px; height: 16px; background: rgba(255,255,255,0.12); border-radius: 10px; overflow: hidden; }
+#crew-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #39e0ff, #7b5cff, #ff5ad1); border-radius: 10px; box-shadow: 0 0 16px #39e0ff; }
+#hints { position: absolute; top: 312px; left: 40px; right: 40px; display: flex; justify-content: center; gap: 16px; }
+.chip { background: rgba(8,14,40,0.72); border: 2px solid rgba(255,255,255,0.25); border-radius: 40px; padding: 12px 24px; font-size: 30px; font-weight: 500; white-space: nowrap; }
+.chip b { color: #ffe27a; font-weight: 600; }
+#fuel { position: absolute; left: 34px; top: 470px; width: 112px; height: 600px; display: flex; flex-direction: column; align-items: center; padding: 18px 0; box-sizing: border-box; border-radius: 56px; }
+#fuel-tube { position: relative; flex: 1; width: 44px; margin: 14px 0; background: rgba(255,255,255,0.1); border-radius: 22px; overflow: hidden; border: 2px solid rgba(255,255,255,0.25); }
+#fuel-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0%; background: linear-gradient(0deg, #ff3d7f, #ff9a3d 55%, #ffe27a); box-shadow: 0 0 24px #ff9a3d; }
+#fuel-pct { font-family: Orbitron; font-weight: 800; font-size: 28px; }
+#upgrades { position: absolute; right: 30px; top: 470px; width: 132px; display: flex; flex-direction: column; gap: 14px; }
+.upg { background: rgba(8,14,40,0.7); border: 3px solid rgba(255,255,255,0.18); border-radius: 26px; padding: 10px 4px; text-align: center; font-size: 20px; font-weight: 600; letter-spacing: 1px; color: rgba(255,255,255,0.45); }
+.upg .ic { font-family: 'Noto Color Emoji', sans-serif; font-size: 46px; filter: grayscale(1) opacity(0.45); }
+.upg.on { color: #fff; border-color: #ffe27a; box-shadow: 0 0 26px rgba(255,210,90,0.7); background: rgba(60,40,10,0.75); }
+.upg.on .ic { filter: none; }
+#telemetry { position: absolute; top: 312px; left: 50%; width: 640px; margin-left: -320px; height: 96px; display: flex; justify-content: space-around; align-items: center; opacity: 0; font-size: 22px; }
+#telemetry div { display: flex; flex-direction: column; align-items: center; }
+#telemetry b { font-family: Orbitron; font-size: 40px; font-weight: 800; }
+#banners { position: absolute; left: 0; right: 0; top: 0; height: 100%; }
+.banner { position: absolute; left: 50%; display: flex; align-items: center; gap: 22px; padding: 20px 40px 20px 22px; border-radius: 60px; font-size: 40px; font-weight: 600; white-space: nowrap; transform-origin: 50% 50%; box-shadow: 0 10px 40px rgba(0,0,0,0.35); }
+.banner img { width: 92px; height: 92px; border-radius: 50%; border: 4px solid #fff; }
+.banner .sub { display: block; font-size: 28px; font-weight: 500; opacity: 0.92; }
+.banner.follow { background: linear-gradient(90deg, #ff3d7f, #ff7ab8); border: 4px solid #ffd1e6; }
+.banner.gift { background: linear-gradient(90deg, #7b3dff, #ff3dd2 60%, #ffb43d); border: 4px solid #ffe7a0; }
+.banner.info { background: linear-gradient(90deg, #0b6cff, #20c6ff); border: 4px solid #c6f1ff; }
+.banner.gold { background: linear-gradient(90deg, #ffb200, #ffe27a); color: #4a2a00; border: 4px solid #fff3c4; }
+.banner.big { font-size: 54px; font-family: Orbitron; font-weight: 900; letter-spacing: 3px; padding: 26px 56px; }
+#countdown { position: absolute; left: 0; right: 0; top: 640px; text-align: center; font-family: Orbitron; font-weight: 900; font-size: 360px; color: #fff; text-shadow: 0 0 40px #39e0ff, 0 0 90px #7b5cff, 0 8px 0 rgba(0,0,0,0.3); opacity: 0; }
+#feed { position: absolute; left: 26px; bottom: 110px; width: 640px; height: 400px; }
+.fi { position: absolute; left: 0; bottom: 0; display: flex; align-items: center; gap: 14px; background: rgba(6,10,30,0.66); border-radius: 40px; padding: 6px 24px 6px 6px; font-size: 28px; font-weight: 500; white-space: nowrap; border: 2px solid rgba(255,255,255,0.12); }
+.fi img { width: 58px; height: 58px; border-radius: 50%; }
+.fi .n { color: #8fdcff; font-weight: 600; }
+.fi.gift .n { color: #ffd34d; } .fi.follow .n { color: #ff8ac2; } .fi.like .n { color: #ff6b8a; }
+#card { position: absolute; left: 70px; right: 70px; top: 330px; padding: 40px 46px 46px; opacity: 0; text-align: center; border-color: #ffe27a; box-shadow: 0 0 60px rgba(255,200,80,0.5); }
+#card h1 { margin: 0; font-family: Orbitron; font-weight: 900; font-size: 74px; line-height: 1.05; letter-spacing: 3px; background: linear-gradient(180deg, #fff6c8, #ffc93c); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#card .sub { font-size: 34px; color: #b8dcff; margin: 10px 0 26px; }
+#card .stats { display: flex; justify-content: space-around; margin-bottom: 26px; }
+#card .stats div { font-size: 24px; color: #8fdcff; letter-spacing: 2px; }
+#card .stats b { display: block; font-family: Orbitron; font-size: 50px; color: #fff; letter-spacing: 0; }
+#card .lb-title { font-family: Orbitron; font-weight: 800; font-size: 32px; letter-spacing: 6px; color: #ffe27a; margin-bottom: 14px; }
+.row { display: flex; align-items: center; gap: 20px; background: rgba(255,255,255,0.07); border-radius: 26px; padding: 12px 24px; margin-bottom: 12px; font-size: 38px; text-align: left; }
+.row .rk { font-family: Orbitron; font-weight: 900; width: 60px; font-size: 40px; color: #8fdcff; }
+.row:nth-child(2) .rk { color: #ffd34d; } .row:nth-child(3) .rk { color: #d8e2f0; } .row:nth-child(4) .rk { color: #ff9f5a; }
+.row img { width: 78px; height: 78px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.7); }
+.row .nm { flex: 1; font-weight: 600; }
+.row .cm { font-size: 22px; background: #ffc93c; color: #4a2a00; padding: 4px 12px; border-radius: 14px; margin-left: 10px; vertical-align: middle; font-weight: 700; }
+.row .sc { font-family: Orbitron; font-weight: 800; font-size: 32px; color: #ffe27a; }
+#card .next { margin-top: 22px; font-size: 32px; color: #b8dcff; }
+#card .next b { color: #fff; font-family: Orbitron; }
+#flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+#fade { position: absolute; inset: 0; background: #02030a; opacity: 0; }
+#loading { position: absolute; inset: 0; background: radial-gradient(circle at 50% 40%, #1b2a6b, #02030a); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#loading .t { font-family: Orbitron; font-weight: 900; font-size: 80px; letter-spacing: 6px; }
+#load-msg { font-size: 36px; color: #8fdcff; margin-top: 20px; }
+.fi b.j { color: #7dffb2; font-weight: 600; }

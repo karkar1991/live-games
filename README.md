@@ -1,7 +1,7 @@
-# 🎮 TikTok LIVE ဂိမ်း ၉ ခု
+# 🎮 TikTok LIVE ဂိမ်း ၁၀ ခု
 
 Viewer တွေ comment ရေးရင် တန်းစီ၊ gift ပေးရင် VIP လမ်းကို ကျော်တက်ပြီး ခုံပြည့်ရင် ပွဲကြီး ဖြစ်တဲ့ ဂိမ်းတွေပါ။
-ဂိမ်းတိုင်း English / မြန်မာ ၂ ဘာသာလုံး ပါပါတယ်။ Control panel → Settings → **Game** ကနေ ရွေးပါ။
+ဂိမ်းအများစု English / မြန်မာ ၂ ဘာသာလုံး ပါပါတယ်။ World Train Tour မျက်နှာပြင်က English ပဲ။ Control panel → Settings → **Game** ကနေ ရွေးပါ။
 OBS link က `/overlay.html` တစ်ခုတည်းပါပဲ — ဂိမ်းပြောင်းရင် အလိုအလျောက် ပြောင်းပါမယ်။
 
 | | ဂိမ်း | ခုံပြည့်ရင် |
@@ -15,6 +15,7 @@ OBS link က `/overlay.html` တစ်ခုတည်းပါပဲ — ဂိ�
 | ✨ | 🎨 ပန်းချီ စတူဒီယို | ပန်းချီဆရာက viewer ပုံကို ဆွဲပြီး gallery မှာ ချိတ် |
 | ✨ | 🪩 DJ Dance Floor | Viewer တွေ sticker ဇာတ်ကောင်အဖြစ် ကခုန်၊ DJ သီချင်း မရပ်မနား |
 | ✨ | ✈️ လေဆိပ် ဘုတ်တက် | ခုံပြည့် / Launch now → လေယာဉ်ထွက်၊ ARRIVED + ထိပ်တန်းခရီးသည်၊ နောက်မြို့ |
+| 🌍 | 🚂 World Train Tour | ခုံပြည့် / Launch now → ရထားထွက်၊ ARRIVED + ထိပ်တန်းခရီးသည်၊ နောက်မြို့ |
 
 Gift အဆင့် — 🌹 Small (1–9) · 🍩 Medium (10–99) · 🎆 Big (100–999) · 🦁 Huge (1000+)
 ထပ်ပါတာ — Combo၊ Stamp ⭐ Collector၊ ထိပ်တန်း ၃ ယောက်၊ တန်းစီသူတွေ ရှေ့တိုးတဲ့ wave၊ Lite mode။
@@ -27,6 +28,12 @@ Gift အဆင့် — 🌹 Small (1–9) · 🍩 Medium (10–99) · 🎆 Big
 - ဆွဲပြီးသားပုံက မူရင်း profile ပုံ အတိုင်းပါ (AI နဲ့ မပြင်ပါ)
 - နောက်ခံ = Three.js 3D ပန်းခြံ (ကင်မရာ ဖြည်းဖြည်း ရွေ့)။ ပန်းချီဆရာ = `assets/painter/` ထဲက body / armL / armR / head0–3 ပုံတွေကို အပိုင်းလိုက် လှုပ်ထားတာ
 - 2D နောက်ခံပုံ သုံးချင်ရင် `public/assets/painter/bg.png` (1024×1536) ထည့်ပါ (3D ထက် ဦးစားပေးပါမယ်)
+
+## 🚂 World Train Tour
+- မျက်နှာပြင်စာ အားလုံး English (international)။ ကြေငြာသံက Language setting အတိုင်း မြန်မာ / English။
+- 💬 Comment (နဲ့ 👋 Join) = Standard လက်မှတ် + ပုံနဲ့ နာမည် တက်တယ်။ ❤️ Like = အငွေ့ / အားပေး။ ⭐ Follow = **Thanks for the follow** စာတန်း။
+- 🎁 Gift = First Class လက်မှတ် + ပထမတန်းတွဲ။ ကြီးလေ ပွဲတော် အကျိုးသက်ရောက်မှု ကြီးလေ။ ခုံပြည့်ရင် (သို့) **Launch now** နှိပ်ရင် တွဲထဲ → ခရီးသွားပုံ → **ARRIVED** + ထိပ်တန်း ခရီးသည် → နောက်မြို့ (Paris → Tokyo → New York → London → Rome → Sydney → Rio → Cairo)။
+- **Seats per round** = ရထားခုံ (အများဆုံး ၅၀)။ **Free admit** = တန်းစီသူ တက်နှုန်း။ Lite mode ကို အခြားဂိမ်းတွေလိုပဲ သုံးပါတယ်။ **Reset game** က Paris ပထမခရီးကို ပြန်ပို့ပါတယ်။
 
 ## ✈️ လေဆိပ် ဘုတ်တက်
 - 💬 Comment (နဲ့ 👋 Join) = Economy ခုံ + ဘုတ်တက်လက်မှတ်။ ❤️ Like = အသည်း။ ⭐ Follow / 🔗 Share = ကျေးဇူးတင်စာ။
@@ -123,6 +130,6 @@ docker run -d -p 3000:3000 --name balloon balloon-live
 - `server.js` — TikTok နဲ့ ချိတ်ပြီး event တွေကို ဂိမ်းဆီ ပို့
 - `public/overlay.html` — OBS ထဲ ထည့်မယ့် page
 - `public/engine.js` — ဂိမ်းအားလုံး သုံးတဲ့ engine
-- `public/themes/*.js` — ဂိမ်းတစ်ခုစီ (လေဆိပ်က `public/airport/`)
+- `public/themes/*.js` — ဂိမ်းတစ်ခုစီ (လေဆိပ်က `public/airport/`၊ ရထားက `public/train/`)
 - `public/control.html` — ထိန်းချုပ်ခုံ
 - `settings.json` — သိမ်းထားတဲ့ setting (အလိုအလျောက် ဖန်တီး)

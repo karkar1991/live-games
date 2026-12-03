@@ -53,6 +53,7 @@ Grok cannot be called from here. When a short video clip is useful (intro, round
 | `public/assets/balloon/balloon.png` | 1024×1024, transparent | One hot air balloon (envelope + small burner skirt), **no basket**, centered, empty middle area for a round photo badge. |
 | `public/assets/teashop/bg.png` | 1024×1536 | Myanmar tea shop interior. Top 45%: green tiled wall. Rest: warm terracotta tile floor. **Empty — no counter, tables, people or text** (the game draws those). |
 | `public/assets/painter/body.png, armL.png, armR.png, head0-3.png` | parts | Painter puppet (Kar Kar's character). Pivots are in `RIG` in themes/painter.js. head0 normal, head1 eyes closed, head2 grin, head3 surprised. |
+| `public/assets/painter/anim/{paint,idle,dance,done}.webm` + `*_sheet.webp` + `clips.json` | from AI video | Painter animation clips (Gemini/Veo, green screen keyed by `tools/key_clips.py`). WebM VP9 alpha for Chrome/OBS, sprite sheets for Safari/iPhone. Used first; falls back to the puppet parts. |
 | `public/assets/dj/s01-s12.png` | ~300px tall, transparent | Original sticker dancers (made in ChatGPT). Anchored at bottom-center. |
 
 Style for all art: cute, colorful 2D cartoon game art, soft gradients, warm light, clean shapes, consistent across both games.

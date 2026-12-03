@@ -2,7 +2,7 @@
    Gift tiers (Kar Kar's own for this game): 1–5 small · 6+ medium, skip the line · 51+ large + a dance · 101+ painted twice · 1000+ masterpiece.
    Comment (free) = a quick sketch when no gifts are waiting. The finished portrait is always the original, unedited photo. */
 (function(){
-const W=540,H=960,EZ={x:382,y:566};
+const W=540,H=960,EZ={x:396,y:566};
 /* real 3D background (three.js) — loads once, falls back to the 2D scene if WebGL is missing */
 const BASE=(document.currentScript&&document.currentScript.src)||location.href;let G3=null,G3try=false;
 function g3(a){if(!G3try){G3try=true;import(new URL('../scene3d.js',BASE).href).then(m=>{try{G3=m.create('park',{lite:a.lite})}catch(e){console.warn('3D off',e)}}).catch(e=>console.warn('3D off',e))}return G3}
@@ -109,6 +109,27 @@ function drawPainter(a){const c=a.ctx,th=a.S.th,O=a.OUT,now=a.now,dance=th.dance
 function drawSay(a){const c=a.ctx,th=a.S.th,O=a.OUT;
   if(th.say){const s=th.say,k=Math.min(1,s.t*6);c.save();c.translate(a.S.th.sayAt?a.S.th.sayAt[0]:118,a.S.th.sayAt?a.S.th.sayAt[1]:322);c.scale(k,k);c.font=a.F(700,18);const w=Math.min(250,c.measureText(s.text).width+30);a.rr(-w/2,-20,w,40,20);c.fillStyle='#fff';c.fill();c.lineWidth=3;c.strokeStyle=O;c.stroke();
     c.beginPath();c.moveTo(20,18);c.lineTo(42,40);c.lineTo(34,16);c.fill();c.stroke();c.fillRect(18,13,18,6);a.txt(s.text,0,1,a.fitSize(s.text,18,w-20),'#1d1b2e','center',700);c.restore()}}
+/* ---------- painter animation clips (AI video, green screen removed) ----------
+   assets/painter/anim/{paint,idle,dance,done}.webm (VP9 alpha) — Safari/iPhone use *_sheet.webp sprite sheets.
+   If the clips are missing, the puppet below is used. */
+const ANIM={meta:null,vid:false,el:{},cur:null,prev:null,t0:0,pt0:0,fade:1,foot:[182,814],sc:.92};
+function animInit(){if(ANIM.meta!==null)return;ANIM.meta=false;
+  fetch('assets/painter/anim/clips.json').then(r=>r.ok?r.json():null).then(m=>{if(!m)return;const v=document.createElement('video'),ua=navigator.userAgent,safari=/^((?!chrome|chromium|android|crios|edg).)*safari/i.test(ua)||/iPhone|iPad/.test(ua);
+    ANIM.vid=!safari&&!!(v.canPlayType('video/webm; codecs="vp9"')||v.canPlayType('video/webm; codecs="vp09.00.10.08"'));
+    for(const k in m){if(ANIM.vid){const el=document.createElement('video');el.muted=true;el.playsInline=true;el.loop=m[k].loop;el.preload='auto';el.src='assets/painter/anim/'+k+'.webm';el.load();ANIM.el[k]=el}
+      else{const im=new Image();im.src='assets/painter/anim/'+k+'_sheet.webp';ANIM.el[k]=im}}ANIM.meta=m}).catch(()=>{})}
+const animReady=k=>{const e=ANIM.el[k];return!!e&&(ANIM.vid?e.readyState>=2:e.complete&&e.naturalWidth>0)};
+function animSet(k,now){if(ANIM.cur===k)return;ANIM.prev=ANIM.cur;ANIM.pt0=ANIM.t0;ANIM.cur=k;ANIM.t0=now;ANIM.fade=0;
+  if(ANIM.vid){const e=ANIM.el[k];try{e.currentTime=0}catch(_){}e.play().catch(()=>{});setTimeout(()=>{for(const n in ANIM.el)if(n!==ANIM.cur&&n!==ANIM.prev)ANIM.el[n].pause()},400)}}
+function animBlit(c,k,t0,now,alpha){const m=ANIM.meta[k],e=ANIM.el[k],sc=ANIM.sc,x=ANIM.foot[0]-m.foot[0]*sc,y=ANIM.foot[1]-m.foot[1]*sc;c.save();c.globalAlpha=alpha;
+  if(ANIM.vid)c.drawImage(e,x,y,m.w*sc,m.h*sc);else{const S=m.sheet;let f=Math.floor((now-t0)*S.fps);f=m.loop?f%S.n:Math.min(S.n-1,f);c.drawImage(e,(f%S.cols)*S.fw,Math.floor(f/S.cols)*S.fh,S.fw,S.fh,x,y,m.w*sc,m.h*sc)}c.restore()}
+function drawAnim(a){animInit();if(!ANIM.meta||!['paint','idle','dance','done'].every(animReady))return false;
+  const c=a.ctx,th=a.S.th,cur=th.cur,now=a.now;const want=th.dance>0?'dance':cur&&cur.phase==='show'?'done':cur&&cur.phase==='paint'?'paint':'idle';animSet(want,now);
+  ANIM.fade=Math.min(1,ANIM.fade+1/12);
+  c.save();c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(ANIM.foot[0],ANIM.foot[1]+2,80,13,0,0,7);c.fill();c.restore();
+  if(ANIM.prev&&ANIM.fade<1)animBlit(c,ANIM.prev,ANIM.pt0,now,1-ANIM.fade);animBlit(c,ANIM.cur,ANIM.t0,now,ANIM.prev?ANIM.fade:1);
+  th.sayAt=[Math.min(W-130,ANIM.foot[0]+170),ANIM.foot[1]-440*ANIM.sc-10];return true}
+
 /* ---------- painter puppet from Kar Kar's art (body, 2 arms, 4 faces) ---------- */
 const RIG={feet:[200,812],sb:.53,sh:.72,sa:.36,sr:.4,
   body:{w:298,h:510,neck:[149,22],shL:[42,104],shR:[252,100]},head:{piv:[143,236]},armL:{piv:[95,32]},
@@ -327,9 +348,9 @@ LiveGame.register({
     const want=Math.min(N,Math.floor(Math.max(0,(f-.1)/.72)*N));while(cur.si<want){const e=paintStroke(cur,cur.strokes[cur.si]);cur.lastTip=e;cur.si++;if(cur.si%5===0)cur.col=a.pick(['#e63946','#4cc9f0','#ffd166','#90be6d','#b06cff','#f4a261'])}
     if(cur.lastTip)tip=[EZ.x-cur.w/2+cur.lastTip[0]+Math.sin(a.now*30)*3,EZ.y-cur.h/2+cur.lastTip[1]+Math.cos(a.now*26)*3];else tip=[EZ.x-cur.w*.2+Math.sin(a.now*9)*cur.w*.2,EZ.y-cur.h*.1+Math.cos(a.now*7)*cur.h*.2];
     cur.fin=f>.85?Math.min(1,(f-.85)/.15):0;if(f>=1)finishPass(a)}
-   else if(cur.phase==='show'){if(th.dance<=0||cur.t<1)cur.t+=dt;if(cur.t>(cur.job.huge&&cur.pass===2?4:2.6)){cur.phase='fly';cur.t=0;toGallery(a)}}}
+   else if(cur.phase==='show'){if(th.dance<=0||cur.t<1)cur.t+=dt;if(cur.t>Math.max(cur.job.huge&&cur.pass===2?4:2.6,ANIM.meta&&ANIM.meta.done?ANIM.meta.done.frames/24:0)){cur.phase='fly';cur.t=0;toGallery(a)}}}
   const tn=th.tipNow;tn[0]+=(tip[0]-tn[0])*Math.min(1,dt*14);tn[1]+=(tip[1]-tn[1])*Math.min(1,dt*14)},
- draw(a){drawScene(a);drawLights(a);drawGallery(a);drawEasel(a);if(!drawRig(a))drawPainter(a);drawSay(a);drawCorgi(a);drawQueue(a);drawTicker(a)},
+ draw(a){drawScene(a);drawLights(a);drawGallery(a);drawEasel(a);if(!drawAnim(a)&&!drawRig(a))drawPainter(a);drawSay(a);drawCorgi(a);drawQueue(a);drawTicker(a)},
  drawHud
 });
 })();

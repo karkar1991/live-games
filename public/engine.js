@@ -59,6 +59,7 @@ function vipLane(a,b,gold,label){const y=laneY()-14;for(let x=0;x<300;x+=20){ctx
 /* ---------- state ---------- */
 const S={};const P=[];
 function reset(full=true){
+  AQ.length=0;
   Object.assign(S,{round:1,boarded:0,reserved:0,queue:[],walkers:[],inRound:new Set(),boardedSet:new Set(),seated:[],taken:new Set(),timer:cfg.admitEvery,state:'play',lt:0,
     fx:[],cur:null,toasts:[],caption:null,welcomed:new Set(),combo:0,lastGift:-99,emblem:null,goldAll:false,banner:null,skyName:null,vipHold:[],flash:0,wave:null,shake:0,boost:0,th:{}});
   if(full){S.coins=new Map();S.stamps=new Map();S.users=new Map();S.crowns=new Set()}
@@ -338,7 +339,7 @@ const api={get beat(){return beat()},get section(){return section()},drop(){mus.
 
 /* ---------- theme switching ---------- */
 function loadArt(id){(th.art||[]).forEach(n=>{const i=new Image();i.onload=()=>{IMG[id+'/'+n]=i};i.src='assets/'+id+'/'+n+'.png'})}
-function use(id){if(!TH[id])id=ORDER[0];if(th&&th.id===id)return;th=TH[id];cfg.game=id;document.title=th.name.en;
+function use(id){if(!TH[id])id=ORDER[0];if(th&&th.id===id)return;if(th&&th.hide)th.hide(api);th=TH[id];cfg.game=id;document.title=th.name.en;
   const r=document.documentElement.style;Object.entries(th.colors.page||{}).forEach(([k,v])=>r.setProperty('--'+k,v));
   loadArt(id);musicFor(id);reset(true);document.querySelectorAll('[data-game]').forEach(b=>b.classList.toggle('on',b.dataset.game===id))}
 function register(t){TH[t.id]=t;ORDER.push(t.id)}
@@ -350,7 +351,7 @@ function frame(ts){const dt=Math.min(.05,(ts-last)/1000);last=ts;acc+=dt;if(acc>
 /* ---------- server bridge ---------- */
 function handle(d){
   if(!d||!d.type||!th)return;
-  if(d.type==='settings'){const lt=cfg.lite,s=d.settings||{};Object.assign(cfg,s,{game:cfg.game});if(inControl){cfg.sound=false;cfg.voice=false}if(cfg.sound&&!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(s.game)use(s.game);if(lt!==cfg.lite)resize();return}
+  if(d.type==='settings'){const lt=cfg.lite,s=d.settings||{};Object.assign(cfg,s,{game:cfg.game});if(inControl){cfg.sound=false;cfg.voice=false}if(cfg.sound&&!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(s.game)use(s.game);if(lt!==cfg.lite)resize();if(th&&th.onSettings)th.onSettings(api);return}
   if(d.type==='control'){if(d.action==='reset')reset(true);if(th.custom){th.on(api,'control',null,{action:d.action});return}if(d.action==='launch'&&S.state==='play'&&S.seated.length)startFinale();return}
   const u=d.user||{};
   if(d.type==='join')join(u);else if(d.type==='comment')comment(u,d.text||'');else if(d.type==='like')like(u,d.count||1);

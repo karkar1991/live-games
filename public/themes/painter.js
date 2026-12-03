@@ -110,26 +110,42 @@ function drawSay(a){const c=a.ctx,th=a.S.th,O=a.OUT;
   if(th.say){const s=th.say,k=Math.min(1,s.t*6);c.save();c.translate(a.S.th.sayAt?a.S.th.sayAt[0]:118,a.S.th.sayAt?a.S.th.sayAt[1]:322);c.scale(k,k);c.font=a.F(700,18);const w=Math.min(250,c.measureText(s.text).width+30);a.rr(-w/2,-20,w,40,20);c.fillStyle='#fff';c.fill();c.lineWidth=3;c.strokeStyle=O;c.stroke();
     c.beginPath();c.moveTo(20,18);c.lineTo(42,40);c.lineTo(34,16);c.fill();c.stroke();c.fillRect(18,13,18,6);a.txt(s.text,0,1,a.fitSize(s.text,18,w-20),'#1d1b2e','center',700);c.restore()}}
 /* ---------- painter puppet from Kar Kar's art (body, 2 arms, 4 faces) ---------- */
-const RIG={feet:[190,812],sb:.53,sh:.72,sa:.36,
-  body:{w:298,h:510,neck:[149,22],shL:[42,104],shR:[256,104]},head:{piv:[143,236]},armR:{piv:[64,28],len:578},armL:{piv:[95,32]}};
+const RIG={feet:[200,812],sb:.53,sh:.72,sa:.36,sr:.4,
+  body:{w:298,h:510,neck:[149,22],shL:[42,104],shR:[252,100]},head:{piv:[143,236]},armL:{piv:[95,32]},
+  armR:{sh:[64,28],el:[64,200],tip:[68,606],cut:205}};
+let ARM=null;/* brush arm split at the elbow → upper (sleeve) + forearm (hand + brush) */
+function armParts(img){if(ARM&&ARM.src===img)return ARM;const cut=RIG.armR.cut,mk=(y0,y1)=>{const c=document.createElement('canvas');c.width=img.width;c.height=y1-y0;c.getContext('2d').drawImage(img,0,-y0);return c};
+  ARM={src:img,up:mk(0,cut+14),fo:mk(cut-18,img.height),fo0:cut-18};return ARM}
+function ik2(S,T,l1,l2){let dx=T[0]-S[0],dy=T[1]-S[1],d=Math.hypot(dx,dy)||1;const dd=Math.max(Math.abs(l1-l2)+2,Math.min(l1+l2-2,d));
+  const base=Math.atan2(dy,dx),c=Math.acos(Math.max(-1,Math.min(1,(l1*l1+dd*dd-l2*l2)/(2*l1*dd)))),e=base-c;
+  const E=[S[0]+Math.cos(e)*l1,S[1]+Math.sin(e)*l1],an2=Math.atan2(T[1]-E[1],T[0]-E[0]);return[E,[E[0]+Math.cos(an2)*l2,E[1]+Math.sin(an2)*l2]]}
 function drawRig(a){const I=a.IMG,body=I['painter/body'],aR=I['painter/armR'],aL=I['painter/armL'];if(!body||!aR||!aL||!I['painter/head0'])return false;
-  const c=a.ctx,th=a.S.th,bt=a.beat,now=a.now,dance=th.dance>0,bow=th.bow>0,{feet,sb,sh,sa}=RIG,B=RIG.body;
-  const breath=Math.sin(now*2.4)*.012,bounce=dance?-Math.abs(Math.sin(bt*Math.PI))*18:0,rot=dance?Math.sin(bt*Math.PI)*.1:0;
-  const bx=feet[0]-B.w/2*sb,by=feet[1]-B.h*sb+bounce;const P=(px,py)=>[bx+px*sb,by+py*sb*(1+breath)+(B.h*sb)*(-breath)];
+  const c=a.ctx,th=a.S.th,bt=a.beat,now=a.now,dance=th.dance>0,bow=th.bow>0,{feet,sb,sh,sa,sr}=RIG,B=RIG.body,A=RIG.armR,parts=armParts(aR);
+  const L1=(A.el[1]-A.sh[1])*sr,L2=(A.tip[1]-A.el[1])*sr;
+  const breath=Math.sin(now*2.4)*.012,bounce=dance?-Math.abs(Math.sin(bt*Math.PI))*18:0;
+  const bx=feet[0]-B.w/2*sb,by=feet[1]-B.h*sb+bounce,P=(px,py)=>[bx+px*sb,by+py*sb*(1+breath)-B.h*sb*breath];
+  // brush target: pulled a little toward the canvas centre so the arm never over-stretches
+  let tip=th.tipNow||[300,700];if(!dance&&th.cur&&th.cur.phase==='paint')tip=[EZ.x+(tip[0]-EZ.x)*.75,EZ.y+(tip[1]-EZ.y)*.75];
+  // lean toward far strokes (rotate around the feet)
+  const s0=P(...B.shR),far=Math.hypot(tip[0]-s0[0],tip[1]-s0[1])-(L1+L2)*.92;let rot=dance?Math.sin(bt*Math.PI)*.1:Math.max(-.05,Math.min(.16,far/260));
+  th.lean=(th.lean||0)+(rot-(th.lean||0))*.12;rot=th.lean;
+  const R=([x,y])=>{const dx=x-feet[0],dy=y-feet[1],cs=Math.cos(rot),sn=Math.sin(rot);return[feet[0]+dx*cs-dy*sn,feet[1]+dx*sn+dy*cs]};
   c.save();c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(feet[0],feet[1]+2,78,13,0,0,7);c.fill();
-  c.translate(feet[0],feet[1]);c.rotate(rot);c.translate(-feet[0],-feet[1]);
-  c.save();c.translate(bx,by+bounce*0);c.translate(0,B.h*sb);c.scale(sb,sb*(1+breath));c.translate(0,-B.h);c.drawImage(body,0,0,B.w,B.h);c.restore();
+  c.save();c.translate(feet[0],feet[1]);c.rotate(rot);c.translate(-feet[0],-feet[1]);
+  c.save();c.translate(bx,by+B.h*sb);c.scale(sb,sb*(1+breath));c.translate(0,-B.h);c.drawImage(body,0,0,B.w,B.h);c.restore();
   // palette arm (in front of the apron)
-  const sL=P(...B.shL);c.save();c.translate(sL[0],sL[1]);c.rotate(dance?-1.9+Math.sin(bt*Math.PI)*.4:-.12+Math.sin(now*1.3)*.04);c.scale(sa,sa);c.drawImage(aL,-RIG.armL.piv[0],-RIG.armL.piv[1]);c.restore();
+  const sL=P(...B.shL);c.save();c.translate(sL[0],sL[1]);c.rotate(dance?-1.9+Math.sin(bt*Math.PI)*.4:.12+Math.sin(now*1.3)*.035);c.scale(sa,sa);c.drawImage(aL,-RIG.armL.piv[0],-RIG.armL.piv[1]);c.restore();
   // head + face
   let face=0;if(th.face&&th.face.t>0)face=th.face.k;else if(dance)face=2;else if(((now*.37)%1)<.05)face=1;const hd=I['painter/head'+face]||I['painter/head0'];
-  const nk=P(...B.neck),tilt=dance?Math.sin(bt*Math.PI)*.18:bow?.12:th.cur&&th.cur.phase==='paint'?.07+Math.sin(now*1.7)*.03:Math.sin(now*.9)*.05;
+  const nk=P(...B.neck),tilt=dance?Math.sin(bt*Math.PI)*.18:bow?.12:th.cur&&th.cur.phase==='paint'?.06+Math.sin(now*1.7)*.03:Math.sin(now*.9)*.05;
   c.save();c.translate(nk[0],nk[1]+Math.sin(now*2.4+.6)*1.5);c.rotate(tilt);c.scale(sh,sh);c.drawImage(hd,-RIG.head.piv[0],-RIG.head.piv[1]);c.restore();
-  // brush arm → tip
-  const sR=P(...B.shR);let tip=th.tipNow||[300,640];if(dance)tip=[sR[0]+40+Math.sin(bt*Math.PI)*20,sR[1]-170];
-  const dx=tip[0]-sR[0],dy=tip[1]-sR[1],d=Math.hypot(dx,dy),an=Math.atan2(dy,dx)-Math.PI/2,sy=Math.max(.72,Math.min(1.32,d/(RIG.armR.len*sa)))*sa;
-  c.save();c.translate(sR[0],sR[1]);c.rotate(an);c.scale(sa,sy);c.drawImage(aR,-RIG.armR.piv[0],-RIG.armR.piv[1]);c.restore();
-  c.restore();th.sayAt=[Math.min(W-130,nk[0]+150),nk[1]-200];return true}
+  c.restore();
+  // brush arm: shoulder → elbow → brush tip (2 bones, no stretching)
+  const S=R(P(...B.shR));if(dance)tip=[S[0]+50+Math.sin(bt*Math.PI)*25,S[1]-150];
+  const [E,T]=ik2(S,tip,L1,L2),an1=Math.atan2(E[1]-S[1],E[0]-S[0])-Math.PI/2,an2=Math.atan2(T[1]-E[1],T[0]-E[0])-Math.PI/2;
+  c.save();c.translate(E[0],E[1]);c.rotate(an2);c.scale(sr,sr);c.drawImage(parts.fo,-A.el[0],-(A.el[1]-parts.fo0));c.restore();
+  c.save();c.translate(S[0],S[1]);c.rotate(an1);c.scale(sr,sr);c.drawImage(parts.up,-A.sh[0],-A.sh[1]);c.restore();
+  th.brushTip=T;c.restore();th.sayAt=[Math.min(W-130,nk[0]+150),nk[1]-200];return true}
 
 /* ---------- scene ---------- */
 function drawScene(a){const c=a.ctx,th=a.S.th,now=a.now;

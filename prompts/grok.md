@@ -8,3 +8,10 @@ Rules for every clip: same character, pure solid green background #00FF00 the wh
 2. idle.mp4 — He stands holding palette and brush, breathing, looks at the viewer, taps the brush on his chin, smiles, small sway. Gentle loop.
 3. dance.mp4 — He does a happy little dance holding the palette and brush: bounces, steps side to side, swings his hips, waves the brush in the air, big smile.
 4. done.mp4 — He steps back, admires his (invisible) painting on his right, kisses his fingers like a chef, then gives the viewer a thumbs-up and a small bow.
+
+# Gemini (Create video) — Red Carpet host & Concert singer
+Start images: `host_greenscreen.png`, `singer_greenscreen.png`. One new chat per clip. Same rules: pure green #00FF00, camera locked, full body in frame, no objects, no text, start = end pose.
+
+Host (redcarpet): idle · welcome · cheer · wow
+Singer (concert): idle · sing · cheer · wow
+(prompt text is in the chat with Kar Kar, 2026-12-03)

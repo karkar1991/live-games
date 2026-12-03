@@ -104,4 +104,87 @@ function club(lite){
     const disco=info.disco>0;ball.position.y=disco?8:9;ball.scale.setScalar(disco?1.5:1);ball.rotation.y=t*.8;wire.scale.y=disco?2:1;pls.forEach((p,i)=>{const an=t*1.2+i*Math.PI/2;p.position.set(Math.cos(an)*3,9+Math.sin(t+i),-3+Math.sin(an)*3);p.intensity=(disco?60:30)*dim});
     eq(t,b,dim);B.renderer.render(scene,camera)}}}
 
-export function create(kind,opts={}){return kind==='club'?club(!!opts.lite):park(!!opts.lite)}
+
+/* ---------------- shared bits ---------------- */
+function beamMaterial(c){return new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:{col:{value:new THREE.Color(c)},k:{value:.5}},
+  vertexShader:'varying float vy;void main(){vy=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'uniform vec3 col;uniform float k;varying float vy;void main(){gl_FragColor=vec4(col*k*pow(vy,1.6)*.55,1.);}'})}
+function beam(len,rad,c){const g=new THREE.ConeGeometry(rad,len,20,1,true);g.translate(0,-len/2,0);const m=beamMaterial(c);const cone=new THREE.Mesh(g,m);const piv=new THREE.Group();piv.add(cone);return{piv,m}}
+function eqScreen(w,h){const ec=document.createElement('canvas');ec.width=256;ec.height=128;const eg=ec.getContext('2d'),tex=new THREE.CanvasTexture(ec);tex.colorSpace=THREE.SRGBColorSpace;
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex}));const cols=['#ff4d6d','#4cc9f0','#b8f35e','#f72585','#ffd166','#7b2cbf'];
+  return{mesh,draw(t,boost){const g=eg.createLinearGradient(0,0,256,128);g.addColorStop(0,'#3a0ca3');g.addColorStop(1,'#f72585');eg.fillStyle=g;eg.fillRect(0,0,256,128);
+    for(let i=0;i<20;i++){const hh=(10+Math.abs(Math.sin(t*4+i*.7))*70)*(1+boost*.3);eg.fillStyle='rgba(255,255,255,.35)';eg.fillRect(8+i*12.4,120-hh,8,hh)}tex.needsUpdate=true}}}
+function starField(n,r){const g=new THREE.BufferGeometry(),A=new Float32Array(n*3);for(let i=0;i<n;i++){const az=Math.random()*Math.PI,el=rand(.12,1.3);A.set([Math.cos(az)*r*Math.cos(el),Math.sin(el)*r*.6+15,-Math.sin(az)*r*Math.cos(el)],i*3)}g.setAttribute('position',new THREE.BufferAttribute(A,3));
+  return new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:1.2,transparent:true,opacity:.8,fog:false}))}
+
+/* ---------------- concert arena (Star Arena Concert) ---------------- */
+function arena(lite){
+  const look=new THREE.Vector3(0,3,-2),B=base(lite,50,new THREE.Vector3(0,4.2,14),look),{scene,camera}=B;camera.setViewOffset(W,H,0,180,W,H);
+  scene.background=new THREE.Color(0x05020f);scene.fog=new THREE.Fog(0x0d0626,18,60);scene.add(new THREE.AmbientLight(0x5a3d9a,.7));
+  const key=new THREE.SpotLight(0xffffff,60,40,.6,.5);key.position.set(0,9,4);key.target.position.set(0,1,-6);scene.add(key,key.target);
+  const NEON=[0xff4d6d,0x4cc9f0,0xb8f35e,0xf72585,0xffd166,0x7b2cbf].map(c=>new THREE.Color(c));
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(80,60),new THREE.MeshStandardMaterial({color:0x120c26,roughness:.85}));floor.rotation.x=-Math.PI/2;floor.position.z=4;scene.add(floor);
+  const stage=new THREE.Mesh(new THREE.BoxGeometry(16,1.2,6),new THREE.MeshStandardMaterial({color:0x1d1640,roughness:.6}));stage.position.set(0,.6,-7);scene.add(stage);
+  const lip=new THREE.Mesh(new THREE.BoxGeometry(16,.08,.08),new THREE.MeshBasicMaterial({color:0xf72585}));lip.position.set(0,1.18,-3.98);scene.add(lip);
+  const lip2=lip.clone();lip2.material=new THREE.MeshBasicMaterial({color:0x4cc9f0});lip2.position.y=.5;scene.add(lip2);
+  const back=new THREE.Mesh(new THREE.PlaneGeometry(40,20),new THREE.MeshStandardMaterial({color:0x0c0720,roughness:1}));back.position.set(0,8,-10);scene.add(back);
+  const led=eqScreen(6.2,3.4);led.mesh.position.set(0,4.4,-8.9);scene.add(led.mesh);const frame=new THREE.Mesh(new THREE.BoxGeometry(6.7,3.9,.1),new THREE.MeshBasicMaterial({color:0x000000}));frame.position.set(0,4.4,-8.97);scene.add(frame);
+  // side LED columns + speakers
+  const colTex=[];[-1,1].forEach(sd=>{const spk=new THREE.Mesh(new THREE.BoxGeometry(1.6,4.2,1.2),new THREE.MeshStandardMaterial({color:0x111111,roughness:.5}));spk.position.set(sd*6.3,3.3,-6.5);scene.add(spk);
+    for(let k=0;k<3;k++){const cone=new THREE.Mesh(new THREE.CircleGeometry(.5,24),new THREE.MeshStandardMaterial({color:0x2b2b2b,metalness:.4,roughness:.4}));cone.position.set(sd*6.3,1.9+k*1.4,-5.89);scene.add(cone);colTex.push(cone)}});
+  const PR=12,PC=3,pil=new THREE.InstancedMesh(new THREE.BoxGeometry(.3,.3,.05),new THREE.MeshBasicMaterial(),2*PR*PC),m4=new THREE.Matrix4(),dark=new THREE.Color(0x1a1040);let pi=0;
+  [-1,1].forEach(s=>{for(let r=0;r<PR;r++)for(let c=0;c<PC;c++){m4.makeTranslation(s*4.4+(c-1)*.38,2.6+r*.38,-8.85);pil.setMatrixAt(pi,m4);pil.setColorAt(pi,dark);pi++}});scene.add(pil);
+  // truss + beams
+  const truss=new THREE.Mesh(new THREE.BoxGeometry(18,.35,.35),new THREE.MeshStandardMaterial({color:0x495057,metalness:.6,roughness:.4}));truss.position.set(0,8.6,-6);scene.add(truss);
+  const beams=[];for(let i=0;i<6;i++){const b=beam(13,1.7,NEON[i]);b.piv.position.set(-7.5+i*3,8.4,-6);scene.add(b.piv);beams.push(b)}
+  const lasers=[];for(let i=0;i<6;i++){const m=new THREE.MeshBasicMaterial({color:[0x50ff78,0x4cc9f0,0xf72585][i%3],transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false});const g=new THREE.CylinderGeometry(.025,.025,40,4);g.translate(0,20,0);const l=new THREE.Mesh(g,m);l.position.set(i%2?-6.8:6.8,1.3,-5);scene.add(l);lasers.push({l,ph:i})}
+  // crowd phone lights in the far stands
+  const cr=new THREE.BufferGeometry(),CA=new Float32Array(500*3);for(let i=0;i<500;i++){const sd=Math.random()<.5?-1:1;CA.set([sd*rand(9,20),rand(1,9),rand(-9,8)],i*3)}cr.setAttribute('position',new THREE.BufferAttribute(CA,3));
+  const crM=new THREE.PointsMaterial({color:0xfff3b0,size:.12,transparent:true,opacity:.8});scene.add(new THREE.Points(cr,crM));
+  const fx=new THREE.Group();scene.add(fx);
+  return{...B,render(t,info={}){const fin=info.finale,boost=info.boost||0;camera.position.x=Math.sin(t*.12)*.5;camera.lookAt(look);
+    beams.forEach((b,i)=>{b.piv.rotation.z=Math.sin(t*(.8+i*.13)+i)*.5+(fin?Math.sin(t*6+i)*.3:0);b.piv.rotation.x=Math.sin(t*.5+i)*.25;b.m.uniforms.k.value=fin?.9:.55});
+    lasers.forEach(o=>{o.l.visible=!lite;o.l.rotation.z=(o.ph%2?-1:1)*(.7+Math.sin(t*1.1+o.ph)*.5);o.l.rotation.x=-.4+Math.sin(t*.7+o.ph)*.3});
+    let k=0;for(let s=0;s<2;s++)for(let r=0;r<PR;r++)for(let c=0;c<PC;c++){const v=Math.sin(t*3+r*.5+c*.8+s*2);pil.setColorAt(k++,v>.2?NEON[(r+c+Math.floor(t*2))%6]:dark)}pil.instanceColor.needsUpdate=true;
+    colTex.forEach((c,i)=>c.scale.setScalar(1+Math.abs(Math.sin(t*8+i))*.08));crM.opacity=.5+.3*Math.sin(t*2);led.draw(t,boost);B.renderer.render(scene,camera)}}}
+
+/* ---------------- red carpet premiere ---------------- */
+function premiere(lite){
+  const look=new THREE.Vector3(0,2,-4),B=base(lite,50,new THREE.Vector3(0,5.5,16),look),{scene,camera}=B;camera.setViewOffset(W,H,0,113,W,H);
+  scene.background=gradTex([[0,'#05030c'],[.6,'#1a0b2e'],[1,'#3a1030']]);scene.fog=new THREE.Fog(0x1a0b20,30,90);scene.add(starField(lite?150:400,120));
+  scene.add(new THREE.AmbientLight(0x6a4a6a,.8));const front=new THREE.DirectionalLight(0xffe0b0,1.6);front.position.set(4,8,14);scene.add(front);
+  const gold=new THREE.MeshStandardMaterial({color:0xd4a017,metalness:.8,roughness:.3,emissive:0x3a2a00}),red=new THREE.MeshStandardMaterial({color:0x5c0f1f,roughness:.7});
+  // searchlights
+  const sl=[];[-1,1].forEach(sd=>{const b=beam(70,4,0xfff2cc);b.piv.position.set(sd*10,0,-14);b.piv.rotation.x=Math.PI;scene.add(b.piv);sl.push({...b,sd})});
+  // theatre facade
+  const fac=new THREE.Mesh(new THREE.BoxGeometry(18,10,2),red);fac.position.set(0,5,-8);scene.add(fac);
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(18.6,.5,2.4),gold);roof.position.set(0,10.1,-8);scene.add(roof);
+  const band=new THREE.Mesh(new THREE.BoxGeometry(18.2,.18,2.1),gold);band.position.set(0,7.6,-8);scene.add(band);
+  [-6.2,-2.4,2.4,6.2].forEach(x=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.28,.32,7.6,16),gold);c.position.set(x,3.8,-6.85);scene.add(c)});
+  // windows on the facade
+  const winM=new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:.55});for(let r=0;r<2;r++)for(const x of[-7.8,-4.3,4.3,7.8]){const w=new THREE.Mesh(new THREE.PlaneGeometry(1,1.3),winM);w.position.set(x,6.2+r*1.9-(r?0:0),-6.98);if(r===1)scene.add(w)}
+  // marquee + bulbs
+  const mq=new THREE.Mesh(new THREE.BoxGeometry(7.8,1.8,.6),new THREE.MeshStandardMaterial({color:0x14080c,roughness:.5}));mq.position.set(0,4.9,-6.5);scene.add(mq);
+  const mqb=new THREE.Mesh(new THREE.BoxGeometry(8.1,2.1,.5),gold);mqb.position.set(0,4.9,-6.62);scene.add(mqb);
+  const NB=44,bulbs=new THREE.InstancedMesh(new THREE.SphereGeometry(.07,8,6),new THREE.MeshBasicMaterial(),NB),m4=new THREE.Matrix4(),on=new THREE.Color(0xffd166),off=new THREE.Color(0x5c4a1a);
+  for(let i=0;i<NB;i++){const t=i/NB*2*(7.9+2.0);let x,y;const p=t;if(p<7.9){x=-3.95+p;y=5.95}else if(p<9.9){x=3.95;y=5.95-(p-7.9)}else if(p<17.8){x=3.95-(p-9.9);y=3.95}else{x=-3.95;y=3.95+(p-17.8)}m4.makeTranslation(x,y,-6.18);bulbs.setMatrixAt(i,m4)}scene.add(bulbs);
+  // door recess + poster frames
+  const door=new THREE.Mesh(new THREE.BoxGeometry(2.6,2.7,.2),gold);door.position.set(0,1.35,-6.95);scene.add(door);
+  const doorIn=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.4),new THREE.MeshBasicMaterial({color:0x3a0c17}));doorIn.position.set(0,1.25,-6.84);scene.add(doorIn);
+  [-4.4,4.4].forEach(x=>{const f=new THREE.Mesh(new THREE.BoxGeometry(1.9,2.6,.15),gold);f.position.set(x,2.5,-6.95);scene.add(f);const inn=new THREE.Mesh(new THREE.PlaneGeometry(1.6,2.3),new THREE.MeshBasicMaterial({color:0x14080c}));inn.position.set(x,2.5,-6.86);scene.add(inn)});
+  // ground, steps, carpet, stanchions
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(80,60),new THREE.MeshStandardMaterial({color:0x1c0a10,roughness:.9}));ground.rotation.x=-Math.PI/2;ground.position.z=10;scene.add(ground);
+  for(let i=0;i<3;i++){const st=new THREE.Mesh(new THREE.BoxGeometry(5-i*.6,.12,.5),new THREE.MeshStandardMaterial({color:0x7a1528}));st.position.set(0,.06+i*.12,-6.4+(2-i)*.45-.9);scene.add(st)}
+  const carpet=new THREE.Mesh(new THREE.PlaneGeometry(1.9,24),new THREE.MeshStandardMaterial({color:0xa4161a,roughness:.8,emissive:0x2a0000}));carpet.rotation.x=-Math.PI/2;carpet.position.set(0,.02,5);scene.add(carpet);
+  [-1,1].forEach(sd=>{const e=new THREE.Mesh(new THREE.PlaneGeometry(.08,24),new THREE.MeshBasicMaterial({color:0xffd166}));e.rotation.x=-Math.PI/2;e.position.set(sd*.97,.03,5);scene.add(e)});
+  const rope=new THREE.MeshStandardMaterial({color:0x7a1528,roughness:.6});
+  [-1.7,1.7].forEach(x=>{for(let z=-5.5;z<14;z+=2.4){const p=new THREE.Mesh(new THREE.CylinderGeometry(.06,.1,1,10),gold);p.position.set(x,.5,z);scene.add(p);const k=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),gold);k.position.set(x,1.02,z);scene.add(k);
+    const cv=new THREE.QuadraticBezierCurve3(new THREE.Vector3(x,.95,z),new THREE.Vector3(x,.55,z+1.2),new THREE.Vector3(x,.95,z+2.4));scene.add(new THREE.Mesh(new THREE.TubeGeometry(cv,12,.04,6),rope))}});
+  // flanking buildings with lit windows
+  const wc=document.createElement('canvas');wc.width=64;wc.height=128;const wg=wc.getContext('2d');wg.fillStyle='#160a20';wg.fillRect(0,0,64,128);for(let y=6;y<128;y+=16)for(let x=6;x<64;x+=16){wg.fillStyle=Math.random()<.45?'rgba(255,214,102,.75)':'rgba(255,255,255,.06)';wg.fillRect(x,y,8,10)}
+  const wt=new THREE.CanvasTexture(wc);wt.colorSpace=THREE.SRGBColorSpace;[-1,1].forEach(sd=>{for(let k=0;k<2;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(5,9+k*4,5),new THREE.MeshBasicMaterial({map:wt}));b.position.set(sd*(13+k*5),(9+k*4)/2,-9-k*6);scene.add(b)}});
+  return{...B,render(t,info={}){camera.position.x=Math.sin(t*.1)*.6;camera.lookAt(look);
+    sl.forEach(o=>{o.piv.rotation.z=o.sd*(.35+Math.sin(t*.4+o.sd)*.3);o.m.uniforms.k.value=.35});
+    for(let i=0;i<NB;i++)bulbs.setColorAt(i,(Math.floor(t*6)+i)%3!==0?on:off);bulbs.instanceColor.needsUpdate=true;B.renderer.render(scene,camera)}}}
+
+export function create(kind,opts={}){const l=!!opts.lite;return kind==='club'?club(l):kind==='arena'?arena(l):kind==='premiere'?premiere(l):park(l)}

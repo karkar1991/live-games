@@ -1,5 +1,7 @@
 /* 🎤 Star Arena Concert — International */
 (function(){
+const BASE3D=(document.currentScript&&document.currentScript.src)||location.href;let G3=null,G3try=false;
+function g3(a,kind){if(!G3try){G3try=true;import(new URL('../scene3d.js',BASE3D).href).then(m=>{try{G3=m.create(kind,{lite:a.lite})}catch(e){console.warn('3D off',e)}}).catch(e=>console.warn('3D off',e))}return G3}
 const NEON=['#ff4d6d','#4cc9f0','#b8f35e','#f72585','#ffd166','#7b2cbf'];
 const seatPos=k=>{const col=k%8,row=Math.floor(k/8)%5;return[66+col*58+(row%2)*14,438+row*44]};
 function stick(a,x,y,col,wave){const c=a.ctx;c.save();c.translate(x,y);c.rotate(Math.sin(a.now*5+wave)*.5);if(!a.lite)a.glow(0,-10,12,col+'aa');c.fillStyle=col;a.rr(-2.5,-20,5,20,2);c.fill();c.restore()}
@@ -31,6 +33,14 @@ LiveGame.register({
  rain(a,p){a.glow(p.x,p.y,p.r*1.7,'rgba(247,37,133,.45)');a.drawAv(p.u,p.x,p.y,p.r,'#4cc9f0',3)},
  mini(a,p){a.txt('🎵',p.x,p.y,24,'#fff','center',400)},
  drawBg(a){const c=a.ctx,S=a.S,L=a.T(),fin=S.state==='finale';
+  const G=g3(a,'arena');if(G){G.render(a.now,{finale:fin,boost:S.boost});c.drawImage(G.canvas,0,0,540,960);
+   const p0=G.project(-3.1,6.1,-8.88),p1=G.project(3.1,2.7,-8.88),sx=p0.x,sy=p0.y,sw=p1.x-p0.x,sh=p1.y-p0.y;
+   if(fin){c.fillStyle=NEON[Math.floor(a.now*8)%6];c.fillRect(sx,sy,sw,sh);a.txt(L.soldout,sx+sw/2,sy+sh/2,a.fitSize(L.soldout,44,sw-20),'#fff','center',700,6)}
+   else if(S.emblem){c.fillStyle='rgba(20,5,40,.85)';c.fillRect(sx,sy,sw,sh);a.drawAv(S.emblem,sx+sw/2,sy+sh/2-8,Math.min(52,sh*.34),'#ffd166',4);a.txt(a.short(S.emblem.name,14),sx+sw/2,sy+sh-14,16,'#fff','center',700,4)}
+   else a.txt('★ STAR ARENA ★',sx+sw/2,sy+28,20,'#fff','center',700,4);
+   const st=G.project(0,1.2,-5.4);if(!(this.drawSinger&&this.drawSinger(a,st.x,st.y))){const px=st.x,py=st.y,b=Math.abs(Math.sin(a.now*(fin?8:4)))*6;c.fillStyle='#f72585';a.rr(px-14,py-30-b,28,30,8);c.fill();c.fillStyle='#e0b089';c.beginPath();c.arc(px,py-44-b,12,0,7);c.fill();c.fillStyle='#ffd166';c.beginPath();c.arc(px,py-52-b,12,Math.PI,0);c.fill()}
+   const fade=c.createLinearGradient(0,610,0,660);fade.addColorStop(0,'rgba(12,8,32,0)');fade.addColorStop(1,'rgba(12,8,32,.94)');c.fillStyle=fade;c.fillRect(0,610,540,50);c.fillStyle='rgba(12,8,32,.94)';c.fillRect(0,660,540,300);
+   a.queuePath('rgba(196,181,253,.12)');a.vipLane('#3c096c','#7209b7','#ffd166','VIP');return}
   const g=c.createLinearGradient(0,0,0,660);g.addColorStop(0,'#05020f');g.addColorStop(1,'#1a0b3b');c.fillStyle=g;c.fillRect(0,0,540,660);
   c.fillStyle='#2b2d42';c.fillRect(20,112,500,8);c.strokeStyle='#495057';c.lineWidth=1.5;c.beginPath();for(let x=20;x<520;x+=12){c.moveTo(x,112);c.lineTo(x+6,120);c.lineTo(x+12,112)}c.stroke();for(let i=0;i<6;i++){const x=50+i*88;c.fillStyle='#495057';a.rr(x-8,118,16,12,3);c.fill()}
   if(!a.lite)for(let i=0;i<6;i++){const x=50+i*88,an=Math.sin(a.now*(.8+i*.13)+i)*.5+(fin?Math.sin(a.now*6+i):0)*.3;c.save();c.translate(x,128);c.rotate(an);const gr=c.createLinearGradient(0,0,0,300);gr.addColorStop(0,NEON[i]+'88');gr.addColorStop(1,NEON[i]+'00');c.fillStyle=gr;c.beginPath();c.moveTo(-6,0);c.lineTo(6,0);c.lineTo(50,300);c.lineTo(-50,300);c.fill();c.restore()}

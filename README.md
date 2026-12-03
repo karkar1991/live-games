@@ -1,4 +1,4 @@
-# 🎮 TikTok LIVE ဂိမ်း ၉ ခု
+# 🎮 TikTok LIVE ဂိမ်း ၁၀ ခု
 
 Viewer တွေ comment ရေးရင် တန်းစီ၊ gift ပေးရင် VIP လမ်းကို ကျော်တက်ပြီး ခုံပြည့်ရင် ပွဲကြီး ဖြစ်တဲ့ ဂိမ်းတွေပါ။
 ဂိမ်းတိုင်း English / မြန်မာ ၂ ဘာသာလုံး ပါပါတယ်။ Control panel → Settings → **Game** ကနေ ရွေးပါ။
@@ -15,6 +15,7 @@ OBS link က `/overlay.html` တစ်ခုတည်းပါပဲ — ဂိ�
 | ✨ | 🎨 ပန်းချီ စတူဒီယို | ပန်းချီဆရာက viewer ပုံကို ဆွဲပြီး gallery မှာ ချိတ် |
 | ✨ | 🪩 DJ Dance Floor | Viewer တွေ sticker ဇာတ်ကောင်အဖြစ် ကခုန်၊ DJ သီချင်း မရပ်မနား |
 | ✨ | ✈️ လေဆိပ် ဘုတ်တက် | ခုံပြည့် / Launch now → လေယာဉ်ထွက်၊ ARRIVED + ထိပ်တန်းခရီးသည်၊ နောက်မြို့ |
+| 🛰️ | Space Station | ခုံပြည့် / Launch now → ဒုံးပျံထွက်၊ ဂြိုဟ်ပေါ်ဆင်း + ထိပ်တန်းအဖွဲ့၊ နောက်ဂြိုဟ် |
 
 Gift အဆင့် — 🌹 Small (1–9) · 🍩 Medium (10–99) · 🎆 Big (100–999) · 🦁 Huge (1000+)
 ထပ်ပါတာ — Combo၊ Stamp ⭐ Collector၊ ထိပ်တန်း ၃ ယောက်၊ တန်းစီသူတွေ ရှေ့တိုးတဲ့ wave၊ Lite mode။
@@ -32,6 +33,13 @@ Gift အဆင့် — 🌹 Small (1–9) · 🍩 Medium (10–99) · 🎆 Big
 - 💬 Comment (နဲ့ 👋 Join) = Economy ခုံ + ဘုတ်တက်လက်မှတ်။ ❤️ Like = အသည်း။ ⭐ Follow / 🔗 Share = ကျေးဇူးတင်စာ။
 - 🎁 Gift အားလုံး = Premium Pass (Business ခုံ) + ပို့စ်ကတ်မိုး။ ကြီးလေ ပို့စ်ကတ် များလေ။ ခုံပြည့်ရင် (သို့) **Launch now** နှိပ်ရင် ဂိတ်ပိတ် → ကက်ဘင် → ထွက်ခွာ → **ARRIVED** + ထိပ်တန်း ခရီးသည် → နောက်မြို့ (Sydney → Seoul → Tokyo → …)။
 - **Seats per round** = လေယာဉ်ခုံ (အများဆုံး ၅၀)။ **Free admit** = တန်းစီသူ ဂိတ်ကို တက်နှုန်း။ ဘာသာစကား၊ အသံ/ကြေငြာသံ၊ Lite mode ကို အခြားဂိမ်းတွေလိုပဲ သုံးပါတယ်။ **Reset game** က Sydney ပထမခရီးကို ပြန်ပို့ပါတယ်။
+
+## 🛰️ Space Station
+- မျက်နှာပြင်စာ အားလုံး English (နိုင်ငံတကာ)။ ကြေငြာသံက Language setting အတိုင်း မြန်မာ / English။
+- 💬 Comment / 👋 Join = အာကာသယာဉ်မှူး (ပုံ + နာမည် + crew badge) ဒုံးပျံတက်။ ⭐ Follow = “Thanks for the follow”။ ❤️ Like = လောင်စာတိုင်း + မီးပွား။
+- 🎁 Gift = ဒုံးပျံ အဆင့်တက် (ဆေး၊ ဘူစတာ၊ ဒိုင်း၊ ရွှေ)။ ကြီးလေ ပိုကြီးလေ။ ပေးသူ Commander ခုံရ။
+- ခုံပြည့်ရင် (သို့) **Launch now** → ၃-၂-၁ → လွှတ်တင် → အာကာသခရီး → ဂြိုဟ်ပေါ်ဆင်း (Moon → Mars → Jupiter → Saturn → Neptune → Venus) + ထိပ်တန်းအဖွဲ့ → နောက်မစ်ရှင်။
+- **Seats per round** = လူအင်အား။ **Reset game** = Moon မစ်ရှင် ၁ ကို ပြန်။ Lite mode ဖွင့်ရင် အမှုန်အနည်းငယ်ပဲ။
 
 ## 🪩 DJ Dance Floor
 - 💬 Comment / ဝင်လာ = Three.js 3D club ကြမ်းပြင်ပေါ် sticker ဇာတ်ကောင် ၁၂ ကောင် (`assets/dj/s01–s12.png`) ထဲက တစ်ကောင်နဲ့ ဝင်က · ❤️ Like = ခုန်
@@ -123,6 +131,6 @@ docker run -d -p 3000:3000 --name balloon balloon-live
 - `server.js` — TikTok နဲ့ ချိတ်ပြီး event တွေကို ဂိမ်းဆီ ပို့
 - `public/overlay.html` — OBS ထဲ ထည့်မယ့် page
 - `public/engine.js` — ဂိမ်းအားလုံး သုံးတဲ့ engine
-- `public/themes/*.js` — ဂိမ်းတစ်ခုစီ (လေဆိပ်က `public/airport/`)
+- `public/themes/*.js` — ဂိမ်းတစ်ခုစီ (လေဆိပ်က `public/airport/`၊ Space Station က `public/station/`)
 - `public/control.html` — ထိန်းချုပ်ခုံ
 - `settings.json` — သိမ်းထားတဲ့ setting (အလိုအလျောက် ဖန်တီး)

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit Station – TikTok LIVE Space Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="sky"></div>
+  <div id="deck"></div>
+
+  <div id="brand">
+    <div class="brand-logo">🛰️</div>
+    <div class="brand-text">
+      <b>ORBIT STATION</b>
+      <span>Comment to board · Gift to upgrade the rocket</span>
+    </div>
+    <div class="brand-mission">MISSION <b id="missionNo">01</b></div>
+  </div>
+
+  <div id="board">
+    <div class="b-accent"></div>
+    <div class="b-top">
+      <span class="b-title">NEXT PLANET</span>
+      <span class="b-status" id="bStatus"><i></i><em>NOW BOARDING</em></span>
+    </div>
+    <div class="b-mid">
+      <div class="b-city" id="bCity"></div>
+      <div class="b-info">
+        <div><small>MISSION</small><b id="bMission">MS-01</b></div>
+        <div><small>BAY</small><b id="bBay">A1</b></div>
+      </div>
+    </div>
+    <div class="b-bottom">
+      <div class="b-crew"><span>CREW</span> <b id="bCount">0 / 30</b></div>
+      <div class="b-bar"><div id="bFill"></div></div>
+      <div class="b-fuel">
+        <span>FUEL</span>
+        <div class="fuel-bar"><div id="fuelFill"></div></div>
+        <b id="fuelPct">18%</b>
+      </div>
+    </div>
+  </div>
+
+  <div id="window">
+    <div id="scene"></div>
+    <div id="cardLayer"></div>
+    <div id="nowBoarding"></div>
+  </div>
+
+  <div id="directorWrap"><div id="director" class="pose-idle"></div></div>
+  <div id="hatch">
+    <div class="hatch-top"></div>
+    <div class="hatch-label" id="hatchBay">AIRLOCK A1</div>
+  </div>
+  <div id="bubble"></div>
+  <div id="docked"></div>
+  <div id="lanes"></div>
+  <div id="walkers"></div>
+
+  <div id="footer">
+    <div class="how"><span>💬</span><b>COMMENT</b><em>Board as crew</em></div>
+    <div class="how"><span>⭐</span><b>FOLLOW</b><em>Thanks banner</em></div>
+    <div class="how"><span>❤️</span><b>LIKE</b><em>Fill the fuel</em></div>
+    <div class="how gold"><span>🎁</span><b>GIFT</b><em>Upgrade + commander</em></div>
+  </div>
+  <div id="statusBar">
+    <div class="pp-l">🚀 <b>LOG</b> <span id="doneText">Missions complete 0</span></div>
+    <div class="pp-r" id="ppLast">Waiting for crew…</div>
+  </div>
+
+  <div id="pills"></div>
+  <div id="countdown"></div>
+  <div id="liftoff"></div>
+  <div id="travel"></div>
+  <div id="arrival"></div>
+  <div id="fx"></div>
+  <div id="upBanner"></div>
+  <div id="debug"></div>
+</div>
+<script src="js/art.js"></script>
+<script src="js/game.js"></script>
+<script src="js/bridge.js"></script>
+</body>
+</html>

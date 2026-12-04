@@ -41,6 +41,7 @@ function tvSweep(now){if(!TV.vid||!TV.meta)return;for(const k in TV.el){const e=
 // draw clip k with its foot at (x,y); h = wanted body height; t0 = start time for sprite sheets
 function tvBlit(c,k,x,y,h,now,t0,alpha){const m=TV.meta[k],e=TV.el[k],sc=h/m.ref,dx=x-m.foot[0]*sc,dy=y-m.foot[1]*sc;c.save();if(alpha!=null)c.globalAlpha*=alpha;
   if(TV.vid)c.drawImage(e,dx,dy,m.w*sc,m.h*sc);else{const S=m.sheet;let f=Math.floor((now-(t0||0))*S.fps);f=m.loop?((f%S.n)+S.n)%S.n:Math.min(S.n-1,Math.max(0,f));c.drawImage(e,(f%S.cols)*S.fw,Math.floor(f/S.cols)*S.fh,S.fw,S.fh,dx,dy,m.w*sc,m.h*sc)}c.restore()}
+const KSC=[1,1,1,1,1,1,.91,.68,.93,1,1,1];// PNG fallback: crouched / jumping kids drawn smaller so all kids share one scale
 const kidClip=i=>'k'+String(i+1).padStart(2,'0');
 /* ---------- lively 2D extras: shine sweeps, audience, dust, equalizer ---------- */
 function shine(a,x,y,w,h,r,per,col,off){const c=a.ctx,t=((a.now+(off||0))%per)/per,sx=x-80+t*(w+160);if(t>.6)return;c.save();a.rr(x,y,w,h,r);c.clip();
@@ -69,7 +70,7 @@ function drawPerformer(a,img,x,y,s,p,tier,glow){const c=a.ctx,k3=kid(a,img),im=k
   if(glow&&!a.lite){c.globalCompositeOperation='lighter';a.glow(x,y-50*s,70*s,glow);c.globalCompositeOperation='source-over'}
   tvInit();const kc=kidClip(img%12);if(k3&&tvReady(kc)){tvPlay(kc,a.now);tvBlit(c,kc,x,y+(p.gold?(p.dy||0):0),150*s,a.now,0);c.restore();return}
   c.translate(x,y+(p.dy||0));c.rotate(p.rot||0);
-  if(k3){const k=150*s/420,sq=p.sq||1;c.scale((p.sx||1)*k*(2-sq),k*sq);c.drawImage(im,-im.width/2,-im.height)}
+  if(k3){const k=150*s/420*(KSC[img%12]||1),sq=p.sq||1;c.scale((p.sx||1)*k*(2-sq),k*sq);c.drawImage(im,-im.width/2,-im.height)}
   else if(im.complete&&im.naturalWidth){const h=92*s,k=h/im.height,sq=p.sq||1;c.scale((p.sx||1)*k*(2-sq),k*sq);c.drawImage(im,-im.width/2,-im.height)}
   else{c.fillStyle=TCOL[tier];c.beginPath();c.ellipse(0,-40*s,30*s,38*s,0,0,7);c.fill()}
   c.restore()}
@@ -143,7 +144,7 @@ function drawStage(a,G){const c=a.ctx,th=a.S.th,cur=th.cur,b=a.beat,L=a.T(),BG=a
   if(cur.gold)p={dy:-Math.abs(Math.sin(b*Math.PI))*22,rot:Math.sin(b*Math.PI)*.2,gold:1};
   // spotlight cone
   if(!a.lite&&(cur.tier||cur.gold)){const g=c.createLinearGradient(0,60,0,sp.y);g.addColorStop(0,'rgba(255,240,200,0)');g.addColorStop(1,cur.gold?'rgba(255,209,102,.4)':'rgba(255,240,200,.28)');c.fillStyle=g;c.beginPath();c.moveTo(x-10,60);c.lineTo(x+10,60);c.lineTo(x+90,sp.y+10);c.lineTo(x-90,sp.y+10);c.fill()}
-  const ps=big?1.55:1.55,topH=big?240:150;drawPerformer(a,cur.img,x,sp.y,ps,p,cur.tier,cur.gold?'rgba(255,209,102,.45)':null);if(a.S.crowns.has(cur.u.id))a.crown(x,sp.y-topH+(p.dy||0),1.4);
+  const ps=1.15,topH=big?185:150;drawPerformer(a,cur.img,x,sp.y,ps,p,cur.tier,cur.gold?'rgba(255,209,102,.45)':null);if(a.S.crowns.has(cur.u.id))a.crown(x,sp.y-topH+(p.dy||0),1.4);
   nameTag(a,cur.u,x,sp.y+22,cur.gold?'#ffd166':TCOL[cur.tier]);
   const ty=BG?sy+sh/2:sp.y-176;if(cur.phase==='judge'||(cur.phase==='result'&&cur.res)){if(BG){c.fillStyle='rgba(20,5,40,.95)';c.fillRect(sx,sy,sw,sh)}}
   if(cur.phase==='judge'){const k=Math.floor(t*8)%2;a.txt('🥁 '+L.drum,sp.x,ty,20,k?'#fff':'#ffd166','center',700,4)}

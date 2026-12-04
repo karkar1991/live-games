@@ -8,7 +8,11 @@ function g3(a){if(!G3try){G3try=true;import(new URL('../scene3d.js',BASE3D).href
 const hash=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h};
 const STK=[];for(let i=1;i<=12;i++){const im=new Image();im.src='assets/dj/s'+String(i).padStart(2,'0')+'.png';STK.push(im)}
 const ACTS=['dance','sing','magic','beatbox','juggle'];
-const ACT_ICON={dance:'💃',sing:'🎤',magic:'🎩',beatbox:'🥁',juggle:'🤹'};
+const ACT_ICON={dance:'💃',sing:'🎤',magic:'🎩',beatbox:'🥁',juggle:'🤹',ballet:'🩰',guitar:'🎸',breakdance:'🕺',comedy:'😂'};
+/* 3D kid performers p01-p12 (Gemini art) and the act each one does */
+const PACT=['dance','sing','magic','dance','ballet','guitar','dance','breakdance','juggle','beatbox','dance','comedy'];
+const kid=(a,i)=>a.IMG['talent/p'+String(i+1).padStart(2,'0')];
+const LEDR={x:51,y:247,w:439,h:237},STAGE={x:270,y:566};
 const FIN_MAX=8,TCOL=['#c4b5fd','#4cc9f0','#b06cff','#ffd166','#f72585'];
 const JUDGE_COL=[['#f1c27d','#3b2416','#185FA5'],['#e0ac69','#111','#993556'],['#ffdbac','#7a4a24','#0F6E56']];
 
@@ -17,27 +21,28 @@ function enqueue(a,u,v,tier){const th=a.S.th;if(th.cur&&th.cur.u.id===u.id&&th.c
   let j=th.queue.find(x=>x.u.id===u.id);if(!j){if(!tier&&th.queue.length>=60)return;j={u,tier:0,seq:++th.seq};th.queue.push(j)}
   j.tier=Math.max(j.tier,tier);th.queue.sort((x,y)=>y.tier-x.tier||x.seq-y.seq)}
 function nextAct(a){const th=a.S.th;const j=th.queue.shift();if(!j){th.cur=null;return}const h=hash(j.u.id+j.u.name),q=th.queue.length;
-  th.cur={u:j.u,tier:j.tier,img:h%12,act:ACTS[h%ACTS.length],phase:'enter',t:0,perf:(j.tier?5:4)*(q>10?.65:q>5?.8:1),votes:null,cheer:0,up:false};a.sfx.pop()}
+  th.cur={u:j.u,tier:j.tier,img:h%12,act:kid(a,h%12)?PACT[h%12]:ACTS[h%ACTS.length],phase:'enter',t:0,perf:(j.tier?5:4)*(q>10?.65:q>5?.8:1),votes:null,cheer:0,up:false};a.sfx.pop()}
 function decideVotes(a,c){const th=a.S.th;if(c.tier>=2)return[1,1,1];const p=.45+Math.min(.35,c.cheer*.03+th.applause*.02)+(c.tier?.15:0);
   const v=[0,1,2].map(()=>Math.random()<p?1:0);if(c.tier===1&&v.reduce((s,x)=>s+x,0)<2)v[1]=v[2]=1;return v}
 function toFinal(a,c,gold){const th=a.S.th;th.fin.push({u:c.u,img:c.img,gold,t:0});if(th.fin.length>=FIN_MAX)startFinal(a)}
 function startFinal(a){const th=a.S.th;if(th.final)return;th.final={t:0,list:th.fin.slice(-FIN_MAX)};a.S.banner={big:a.T().grand,sub:'',t:0,dur:3,col:'#ffd166'};a.drop&&a.drop();a.announce(a.T().sayFinal,4);a.sfx.fan(4);a.S.flash=.6}
 
 /* ---------- drawing helpers ---------- */
-function drawPerformer(a,img,x,y,s,p,tier,glow){const c=a.ctx,im=STK[img];c.save();c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x,y+2,34*s,8*s,0,0,7);c.fill();
+function drawPerformer(a,img,x,y,s,p,tier,glow){const c=a.ctx,k3=kid(a,img),im=k3||STK[img];c.save();c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x,y+2,34*s,8*s,0,0,7);c.fill();
   if(glow&&!a.lite){c.globalCompositeOperation='lighter';a.glow(x,y-50*s,70*s,glow);c.globalCompositeOperation='source-over'}
   c.translate(x,y+(p.dy||0));c.rotate(p.rot||0);
-  if(im.complete&&im.naturalWidth){const h=92*s,k=h/im.height,sq=p.sq||1;c.scale((p.sx||1)*k*(2-sq),k*sq);c.drawImage(im,-im.width/2,-im.height)}
+  if(k3){const k=150*s/420,sq=p.sq||1;c.scale((p.sx||1)*k*(2-sq),k*sq);c.drawImage(im,-im.width/2,-im.height)}
+  else if(im.complete&&im.naturalWidth){const h=92*s,k=h/im.height,sq=p.sq||1;c.scale((p.sx||1)*k*(2-sq),k*sq);c.drawImage(im,-im.width/2,-im.height)}
   else{c.fillStyle=TCOL[tier];c.beginPath();c.ellipse(0,-40*s,30*s,38*s,0,0,7);c.fill()}
   c.restore()}
 function nameTag(a,u,x,y,col){const c=a.ctx,nm=a.short(u.name,12);c.font=a.F(700,13);const w=c.measureText(nm).width+40;a.rr(x-w/2,y-12,w,24,12);c.fillStyle='rgba(10,4,30,.85)';c.fill();c.lineWidth=2;c.strokeStyle=col||'#ffd166';c.stroke();a.drawAv(u,x-w/2+13,y,9,col||'#ffd166',1.5);a.txt(nm,x-w/2+27,y+.5,13,'#fff','left',700)}
 function drawJudge(a,k,x,y,vote,show){const c=a.ctx,th=a.S.th,img=a.IMG['talent/judge'+(k+1)],now=a.now,bob=Math.sin(now*1.6+k)*2;
   if(k===1&&th.guest){const u=th.guest;c.save();c.fillStyle='#ffd166';a.rr(x-30,y-6+bob,60,50,14);c.fill();a.drawAv(u,x,y-28+bob,30,'#ffd166',4);a.crown(x,y-62+bob,1.1);c.restore();a.txt(a.short(u.name,10),x,y+52,11,'#ffd166','center',700,3)}
-  else if(img){const h=150,w=img.width*h/img.height;c.drawImage(img,x-w/2,y+40-h+bob,w,h)}
+  else if(img){const h=a.IMG['talent/bg']?132:150,w=img.width*h/img.height;c.drawImage(img,x-w/2,y+40-h+bob,w,h)}
   else{const [sk,hair,suit]=JUDGE_COL[k];c.fillStyle=suit;a.rr(x-34,y-4+bob,68,56,18);c.fill();c.fillStyle=sk;c.beginPath();c.arc(x,y-28+bob,24,0,7);c.fill();c.fillStyle=hair;c.beginPath();c.arc(x,y-34+bob,25,Math.PI,0);c.fill();
     c.fillStyle='#1d1b2e';[-8,8].forEach(d=>{c.beginPath();c.arc(x+d,y-28+bob,3,0,7);c.fill()});c.strokeStyle='#7a2d2d';c.lineWidth=2.5;c.beginPath();c.arc(x,y-21+bob,7,.15*Math.PI,.85*Math.PI);c.stroke()}
   if(show&&vote!=null){const L=a.T(),yes=vote===1,sc=Math.min(1,show*5);c.save();c.translate(x,y-92);c.scale(sc,sc);a.rr(-36,-18,72,36,8);c.fillStyle=yes?'#1D9E75':'#5F5E5A';c.fill();c.lineWidth=3;c.strokeStyle='#fff';c.stroke();a.txt(yes?L.yes:L.maybe,0,1,yes?20:15,'#fff','center',700);c.restore()}}
-function drawDesk(a){const c=a.ctx,th=a.S.th,y=556,cur=th.cur,show=cur&&cur.phase==='result'?cur.t:cur&&cur.phase==='exit'?1:0;
+function drawDesk(a){const c=a.ctx,th=a.S.th,y=a.IMG['talent/bg']?706:556,cur=th.cur,show=cur&&cur.phase==='result'?cur.t:cur&&cur.phase==='exit'?1:0;
   [[130,0],[270,1],[410,2]].forEach(([x,k])=>drawJudge(a,k,x,y-6,cur&&cur.votes?cur.votes[k]:null,show));
   c.fillStyle='#3b2410';a.rr(30,y+26,480,86,10);c.fill();c.fillStyle='#7a4a2a';a.rr(30,y+26,480,10,5);c.fill();
   c.fillStyle='rgba(255,209,102,.18)';c.fillRect(30,y+60,480,3);
@@ -46,9 +51,9 @@ function drawDesk(a){const c=a.ctx,th=a.S.th,y=556,cur=th.cur,show=cur&&cur.phas
   c.fillStyle='#854F0B';c.beginPath();c.ellipse(bx,by+10,46,14,0,0,7);c.fill();c.fillStyle='#BA7517';c.beginPath();c.ellipse(bx,by+4,42,12,0,0,7);c.fill();
   c.fillStyle='#ffd166';c.beginPath();c.ellipse(bx,by-6+press*6,36,22-press*8,0,Math.PI,0);c.lineTo(bx+36,by-2+press*6);c.ellipse(bx,by-2+press*6,36,10,0,0,Math.PI);c.fill();c.fillStyle='#fff3b0';c.beginPath();c.ellipse(bx-10,by-16+press*6,10,5,-.3,0,7);c.fill();
   const L=a.T();a.txt(th.guest?L.judgeIs+' '+a.short(th.guest.name,10):L.judges,bx,y+104,12,'#ffd166','center',700,3)}
-function drawStage(a,G){const c=a.ctx,th=a.S.th,cur=th.cur,b=a.beat,L=a.T();
-  const sp=G?G.project(0,1.2,-5.2):{x:270,y:380},led=G?[G.project(-3.1,6.1,-8.88),G.project(3.1,2.7,-8.88)]:[{x:130,y:140},{x:410,y:290}];
-  const sx=led[0].x,sy=led[0].y,sw=led[1].x-sx,sh=led[1].y-sy;
+function drawStage(a,G){const c=a.ctx,th=a.S.th,cur=th.cur,b=a.beat,L=a.T(),BG=a.IMG['talent/bg'];
+  const sp=BG?STAGE:G?G.project(0,1.2,-5.2):{x:270,y:380},led=BG?[{x:LEDR.x,y:LEDR.y},{x:LEDR.x+LEDR.w,y:LEDR.y+LEDR.h*.52}]:G?[G.project(-3.1,6.1,-8.88),G.project(3.1,2.7,-8.88)]:[{x:130,y:140},{x:410,y:290}];
+  const sx=led[0].x,sy=led[0].y,sw=led[1].x-sx,sh=led[1].y-sy,big=!!(BG&&kid(a,cur?cur.img:0));
   if(th.final){const list=th.final.list,n=list.length;c.fillStyle='rgba(20,5,40,.85)';c.fillRect(sx,sy,sw,sh);a.txt(L.grand,sx+sw/2,sy+sh/2,a.fitSize(L.grand,30,sw-20),'#ffd166','center',700,5);
     list.forEach((f,i)=>{const x=sp.x+(i-(n-1)/2)*Math.min(58,440/n),hop=-Math.abs(Math.sin(b*Math.PI+i))*14;drawPerformer(a,f.img,x,sp.y,.85,{dy:hop},f.gold?3:1,f.gold?'rgba(255,209,102,.4)':null);a.drawAv(f.u,x,sp.y+14,9,f.gold?'#ffd166':'#fff',1.5)});return}
   if(!cur){c.fillStyle='rgba(20,5,40,.7)';c.fillRect(sx,sy,sw,sh);a.txt(L.open1,sx+sw/2,sy+sh/2-10,a.fitSize(L.open1,22,sw-20),'#fff','center',700,4);a.txt(L.open2,sx+sw/2,sy+sh/2+20,a.fitSize(L.open2,14,sw-20),'#ffd166','center',700,3);return}
@@ -60,23 +65,28 @@ function drawStage(a,G){const c=a.ctx,th=a.S.th,cur=th.cur,b=a.beat,L=a.T();
   const pb=b+(cur.img%4)*.25,e=1-(pb%1);
   if(cur.phase==='perform'||cur.phase==='judge'||cur.phase==='result'){if(cur.act==='dance')p={dy:-Math.abs(Math.sin(pb*Math.PI))*16,rot:Math.sin(pb*Math.PI)*.15,sq:1-Math.pow(e,3)*.1};
     else if(cur.act==='sing')p={dy:-Math.abs(Math.sin(pb*Math.PI))*4,rot:Math.sin(pb*Math.PI*.5)*.08};else if(cur.act==='magic')p={sx:Math.cos(pb*Math.PI/2)||.05,dy:-6};
-    else if(cur.act==='beatbox')p={sq:1-Math.pow(e,2)*.14};else p={dy:-Math.abs(Math.sin(pb*Math.PI*2))*8}}
+    else if(cur.act==='beatbox')p={sq:1-Math.pow(e,2)*.14};
+    else if(cur.act==='ballet')p={rot:Math.sin(pb*Math.PI*.5)*.12,dy:-Math.abs(Math.sin(pb*Math.PI*.5))*10};else if(cur.act==='guitar')p={dy:-Math.abs(Math.sin(pb*Math.PI))*5,rot:Math.sin(pb*Math.PI)*.05};
+    else if(cur.act==='breakdance')p={rot:Math.sin(pb*Math.PI)*.25,sq:1-Math.pow(e,3)*.12};else if(cur.act==='comedy')p={dy:-Math.abs(Math.sin(pb*Math.PI*2))*6,rot:Math.sin(pb*Math.PI)*.1};else p={dy:-Math.abs(Math.sin(pb*Math.PI*2))*8}}
   if(cur.gold)p={dy:-Math.abs(Math.sin(b*Math.PI))*22,rot:Math.sin(b*Math.PI)*.2};
   // spotlight cone
   if(!a.lite&&(cur.tier||cur.gold)){const g=c.createLinearGradient(0,60,0,sp.y);g.addColorStop(0,'rgba(255,240,200,0)');g.addColorStop(1,cur.gold?'rgba(255,209,102,.4)':'rgba(255,240,200,.28)');c.fillStyle=g;c.beginPath();c.moveTo(x-10,60);c.lineTo(x+10,60);c.lineTo(x+90,sp.y+10);c.lineTo(x-90,sp.y+10);c.fill()}
-  drawPerformer(a,cur.img,x,sp.y,1.55,p,cur.tier,cur.gold?'rgba(255,209,102,.45)':null);if(a.S.crowns.has(cur.u.id))a.crown(x,sp.y-150+(p.dy||0),1.4);
+  const ps=big?1.55:1.55,topH=big?240:150;drawPerformer(a,cur.img,x,sp.y,ps,p,cur.tier,cur.gold?'rgba(255,209,102,.45)':null);if(a.S.crowns.has(cur.u.id))a.crown(x,sp.y-topH+(p.dy||0),1.4);
   nameTag(a,cur.u,x,sp.y+22,cur.gold?'#ffd166':TCOL[cur.tier]);
-  if(cur.phase==='judge'){const k=Math.floor(t*8)%2;a.txt('🥁 '+L.drum,sp.x,sp.y-176,18,k?'#fff':'#ffd166','center',700,4)}
-  if(cur.phase==='result'&&cur.res){a.txt(cur.res,sp.x,sp.y-176,a.fitSize(cur.res,26,480),cur.gold?'#ffd166':'#fff','center',700,5)}}
+  const ty=BG?sy+sh/2:sp.y-176;if(cur.phase==='judge'||(cur.phase==='result'&&cur.res)){if(BG){c.fillStyle='rgba(20,5,40,.95)';c.fillRect(sx,sy,sw,sh)}}
+  if(cur.phase==='judge'){const k=Math.floor(t*8)%2;a.txt('🥁 '+L.drum,sp.x,ty,20,k?'#fff':'#ffd166','center',700,4)}
+  if(cur.phase==='result'&&cur.res){a.txt(cur.res,sp.x,ty,a.fitSize(cur.res,26,sw-20),cur.gold?'#ffd166':'#fff','center',700,5)}}
 function drawFinalists(a){const c=a.ctx,th=a.S.th,L=a.T(),y=88;a.rr(10,y-16,W-20,34,17);c.fillStyle='rgba(10,4,30,.75)';c.fill();c.lineWidth=1.5;c.strokeStyle='#ffd166';c.stroke();
   a.txt('🏆 '+L.finalists+' '+th.fin.length+'/'+FIN_MAX,22,y+1,12,'#ffd166','left',700);
   th.fin.slice(-FIN_MAX).forEach((f,i)=>{const x=210+i*40,k=Math.min(1,f.t*4);a.drawAv(f.u,x,y,12*k,f.gold?'#ffd166':'#fff',f.gold?3:1.5);if(f.gold)a.txt('★',x+10,y-10,10,'#ffd166','center',700)})}
-function drawQueue(a){const c=a.ctx,th=a.S.th,L=a.T(),q=th.queue,vip=q.filter(j=>j.tier),reg=q.filter(j=>!j.tier),y0=712;
+function drawQueue(a){const c=a.ctx,th=a.S.th,L=a.T(),q=th.queue,vip=q.filter(j=>j.tier),reg=q.filter(j=>!j.tier),BG=a.IMG['talent/bg'],y0=BG?840:712;
+  if(BG){a.rr(10,y0-17,W-20,34,10);c.fillStyle='rgba(30,8,60,.9)';c.fill();c.lineWidth=1.5;c.strokeStyle='#7209b7';c.stroke();a.txt('🎤',26,y0+1,16,'#fff','center',400);
+    q.slice(0,12).forEach((j,i)=>a.drawAv(j.u,52+i*28,y0,11,j.tier?TCOL[j.tier]:'#c4b5fd',j.tier?2.5:1.5));a.txt(a.num(q.length)+' '+L.queue,W-20,y0+1,a.fitSize(a.num(q.length)+' '+L.queue,11,150),'#fff','right',600);return}
   a.rr(10,y0-16,W-20,32,8);c.fillStyle='rgba(60,9,108,.85)';c.fill();a.txt('VIP',22,y0+1,12,'#ffd166','left',700);
-  vip.slice(0,10).forEach((j,i)=>{a.drawAv(j.u,70+i*30,y0,11,TCOL[j.tier],2.5)});a.txt(L.backstage,W-22,y0+1,11,'#fff','right',600);
-  const y1=756;reg.slice(0,15).forEach((j,i)=>{const x=28+(i%15)*32,bob=Math.sin(a.now*3+i)*1.5;a.drawAv(j.u,x,y1+bob,11,'#c4b5fd',1.5)});
+  vip.slice(0,10).forEach((j,i)=>{a.drawAv(j.u,70+i*30,y0,11,TCOL[j.tier],2.5)});a.txt(BG?a.num(q.length)+' '+L.queue:L.backstage,W-22,y0+1,11,'#fff','right',600);
+  const y1=BG?852:756;reg.slice(0,15).forEach((j,i)=>{const x=28+(i%15)*32,bob=Math.sin(a.now*3+i)*1.5;a.drawAv(j.u,x,y1+bob,11,'#c4b5fd',1.5)});
   if(reg.length>15)a.txt('+'+a.num(reg.length-15),W-26,y1+1,12,'#c4b5fd','center',700);
-  a.txt(a.num(q.length)+' '+L.queue,22,y1+28,11,'#c4b5fd','left',600)}
+  if(!BG)a.txt(a.num(q.length)+' '+L.queue,22,y1+28,11,'#c4b5fd','left',600)}
 function drawHud(a){const c=a.ctx,L=a.T(),th=a.S.th;a.rr(12,14,236,36,18);c.fillStyle='rgba(10,4,30,.82)';c.fill();c.lineWidth=2;c.strokeStyle='#ffd166';c.stroke();a.txt(L.title,26,32.5,a.fitSize(L.title,18,210),'#ffd166','left',700);
   a.topList().forEach((e,k)=>{const x=W-28-k*32;a.drawAv(e.u,x,32,13,['#ffd166','#d9d9d9','#cd7f32'][k],3);if(e.crown)a.crown(x,14,.7)});
   if(th.tip){const tp=th.tip,k=Math.max(0,Math.min(1,tp.t*5,(2.6-tp.t)*3));c.save();c.globalAlpha=k;c.font=a.F(700,16);const w=c.measureText(tp.text).width+30;a.pill(W/2-w/2,124,w,32,'#f72585','#120a26',2.5);a.txt(tp.text,W/2,140.5,16,'#fff','center',700);c.restore()}
@@ -87,11 +97,11 @@ function confetti(a,n,gold){const P=a.P;for(let i=0;i<(a.lite?Math.ceil(n/3):n);
 LiveGame.register({
  id:'talent',icon:'🏆',audience:'intl',custom:true,name:{mm:'ပါရမီရှင် ပြိုင်ပွဲ',en:'Talent Show'},
  music:{bpm:118,key:55,mode:'major',prog:[0,5,3,4],lead:'square',arp:'triangle',bass:'sawtooth',drums:'edm',pad:'triangle',density:.35},
- art:['judge1','judge2','judge3'],
+ art:['judge1','judge2','judge3','bg.jpg','p01','p02','p03','p04','p05','p06','p07','p08','p09','p10','p11','p12'],
  colors:{page:{bg:'#07040f',card:'#150c2b',line:'#2e1a55',btn:'#22124a',accent:'#ffd166',mute:'#c4b5fd'}},
  TX:{
   mm:{title:'🏆 ပါရမီရှင် ပြိုင်ပွဲ',finalists:'Final',queue:'ယောက် audition စောင့်နေ',backstage:'ဇာတ်ခုံနောက်',judges:'ဒိုင်လူကြီးများ',judgeIs:'ဒိုင်:',yes:'YES',maybe:'ထပ်ကြိုး',drum:'ဒိုင်တွေ ဆုံးဖြတ်နေ...',
-   acts:{dance:'ကခုန်',sing:'သီချင်း',magic:'မျက်လှည့်',beatbox:'Beatbox',juggle:'ဘောလုံးပစ်'},open1:'Audition ဖွင့်ပါပြီ!',open2:'💬 Comment ရေးပြီး စင်ပေါ်တက်',
+   acts:{dance:'ကခုန်',sing:'သီချင်း',magic:'မျက်လှည့်',beatbox:'Beatbox',juggle:'ဘောလုံးပစ်',ballet:'ဘဲလေး',guitar:'ဂီတာ',breakdance:'Breakdance',comedy:'ဟာသ'},open1:'Audition ဖွင့်ပါပြီ!',open2:'💬 Comment ရေးပြီး စင်ပေါ်တက်',
    res3:'🎉 Final ကို ရောက်ပြီ!',res2:'👏 အရမ်းတော်တယ်!',res1:'😊 နောက်တစ်ခါ ထပ်ကြိုး!',gold:'✨ GOLDEN BUZZER ✨',grand:'🏆 GRAND FINAL',
    menu:['💬 Comment = audition တန်းစီ','❤️ Like = လက်ခုပ်သံ (YES ပိုရ)','👍 ရိုက် = အားပေး','🌹 1–9 coins = တန်းကျော် + မီးမောင်း','10+ = ဒိုင် ၃ ယောက်လုံး YES','100+ = GOLDEN BUZZER','1000+ = Golden Buzzer + ဒိုင်လူကြီး ဖြစ်'],
    help:'💬 Comment = audition   ❤️ = လက်ခုပ်   🎁 Gift = Golden Buzzer',
@@ -99,7 +109,7 @@ LiveGame.register({
    sayFinal:'Grand Final စပါပြီ! Finalist အားလုံး စင်ပေါ် ကြွပါ',sayGold:'Golden Buzzer! {name} က တန်းပြီး Final ရောက်ပါပြီ',sayJudge:'{name} က ဒိုင်လူကြီး ဖြစ်သွားပါပြီ',
    sayGift:['','{name} ရေ {gift} အတွက် ကျေးဇူးပါ၊ တန်းကျော်ပြီ','{name} ရေ ကျေးဇူးပါ၊ ဒိုင်တွေ YES ပေးမယ်','ဝိုး {name}! Golden Buzzer!','အံ့သြစရာ! {name} ဒိုင်လူကြီး ဖြစ်သွားပြီ!']},
   en:{title:'🏆 TALENT SHOW',finalists:'Finalists',queue:'waiting to audition',backstage:'backstage',judges:'The judges',judgeIs:'Judge:',yes:'YES',maybe:'MAYBE',drum:'Judges are deciding...',
-   acts:{dance:'Dance',sing:'Singing',magic:'Magic',beatbox:'Beatbox',juggle:'Juggling'},open1:'Auditions are open!',open2:'💬 Comment to take the stage',
+   acts:{dance:'Dance',sing:'Singing',magic:'Magic',beatbox:'Beatbox',juggle:'Juggling',ballet:'Ballet',guitar:'Guitar',breakdance:'Breakdance',comedy:'Comedy'},open1:'Auditions are open!',open2:'💬 Comment to take the stage',
    res3:"🎉 You're going to the final!",res2:'👏 Great performance!',res1:'😊 Nice try, come back soon!',gold:'✨ GOLDEN BUZZER ✨',grand:'🏆 GRAND FINAL',
    menu:['💬 Comment = audition','❤️ Like = applause (more YES)','👍 = cheer','🌹 1–9 coins = skip + spotlight','10+ coins = 3× YES','100+ = GOLDEN BUZZER','1000+ = golden buzzer + become a judge'],
    help:'💬 Comment = audition   ❤️ = applause   🎁 Gift = golden buzzer',
@@ -127,7 +137,8 @@ LiveGame.register({
   if(!th.cur){if(th.queue.length)nextAct(a);return}
   const c=th.cur;c.t+=dt;
   if(c.phase==='enter'&&c.t>.8){c.phase='perform';c.t=0}
-  else if(c.phase==='perform'){if(c.act==='sing'&&Math.random()<dt*3)a.P.push({k:'emoji',e:a.pick(['🎵','🎶']),x:270+a.rnd(-40,40),y:250,vx:a.rnd(-30,30),vy:-50,l:1.5,s:20,rot:0,vr:0});
+  else if(c.phase==='perform'){if((c.act==='sing'||c.act==='guitar')&&Math.random()<dt*3)a.P.push({k:'emoji',e:a.pick(['🎵','🎶']),x:270+a.rnd(-40,40),y:250,vx:a.rnd(-30,30),vy:-50,l:1.5,s:20,rot:0,vr:0});
+    if(c.act==='comedy'&&Math.random()<dt*2)a.P.push({k:'emoji',e:a.pick(['😂','🤣','😆']),x:a.rnd(60,480),y:a.rnd(520,640),vx:0,vy:-60,l:1.4,s:22,rot:0,vr:0});
     if(c.act==='magic'&&Math.random()<dt*6)a.P.push({k:'star',c:a.pick(['#ffd166','#fff','#c4b5fd']),x:270+a.rnd(-70,70),y:a.rnd(220,360),vx:0,vy:-20,l:.8,s:4});
     if(c.t>c.perf){c.phase='judge';c.t=0}}
   else if(c.phase==='judge'&&c.t>1.4){c.phase='result';c.t=0;c.votes=decideVotes(a,c);const yes=c.votes.reduce((s,x)=>s+x,0);
@@ -137,7 +148,9 @@ LiveGame.register({
     c.final=c.gold||yes===3}
   else if(c.phase==='result'&&c.t>(c.gold?3.2:1.8)){c.phase='exit';c.t=0;if(c.final)toFinal(a,c,!!c.gold)}
   else if(c.phase==='exit'&&c.t>.6)nextAct(a)},
- draw(a){const c=a.ctx,G=g3(a);if(G){G.render(a.now,{boost:a.S.boost,finale:!!a.S.th.final});c.drawImage(G.canvas,0,0,W,H)}else{const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1a0b33');g.addColorStop(1,'#07040f');c.fillStyle=g;c.fillRect(0,0,W,H)}
+ draw(a){const c=a.ctx,BG=a.IMG['talent/bg'];if(BG){c.drawImage(BG,0,0,W,H);if(!a.lite){c.save();c.globalCompositeOperation='lighter';[80,153,218,312,384,452].forEach((x,i)=>{const k=.5+.5*Math.sin(a.now*2.2+i*1.3);a.glow(x,118,28+10*k,'rgba(255,220,255,'+(.18*k)+')')});c.restore()}
+    drawStage(a,null);const fd=c.createLinearGradient(0,640,0,700);fd.addColorStop(0,'rgba(7,4,15,0)');fd.addColorStop(1,'rgba(7,4,15,.8)');c.fillStyle=fd;c.fillRect(0,640,W,60);c.fillStyle='rgba(7,4,15,.8)';c.fillRect(0,700,W,H-700);drawDesk(a);drawQueue(a);drawFinalists(a);return}
+  const G=g3(a);if(G){G.render(a.now,{boost:a.S.boost,finale:!!a.S.th.final});c.drawImage(G.canvas,0,0,W,H)}else{const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1a0b33');g.addColorStop(1,'#07040f');c.fillStyle=g;c.fillRect(0,0,W,H)}
   drawStage(a,G);const fade=c.createLinearGradient(0,470,0,540);fade.addColorStop(0,'rgba(7,4,15,0)');fade.addColorStop(1,'rgba(7,4,15,.85)');c.fillStyle=fade;c.fillRect(0,470,W,70);c.fillStyle='rgba(7,4,15,.85)';c.fillRect(0,540,W,H-540);
   drawDesk(a);drawQueue(a);drawFinalists(a)},
  drawHud

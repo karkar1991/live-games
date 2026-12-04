@@ -29,18 +29,21 @@ function startFinal(a){const th=a.S.th;if(th.final)return;th.final={t:0,list:th.
 
 /* ---------- video clips (assets/talent/anim, keyed by tools/key_talent.py): kids k01-k12, judges j1-j3 idle/cheer ----------
    WebM VP9 alpha in Chrome/OBS; Safari/iPhone use *_sheet.webp. Missing or still loading -> the PNG art is drawn instead. */
-const TV={meta:null,vid:false,el:{},jst:[{},{},{}]};
+const TV={meta:null,vid:false,el:{},sh:{},jst:[{},{},{}]};
 function tvInit(){if(TV.meta!==null)return;TV.meta=false;
   fetch('assets/talent/anim/clips.json').then(r=>r.ok?r.json():null).then(m=>{if(!m)return;const v=document.createElement('video'),ua=navigator.userAgent,safari=/^((?!chrome|chromium|android|crios|edg).)*safari/i.test(ua)||/iPhone|iPad/.test(ua);
     TV.vid=!safari&&!!(v.canPlayType('video/webm; codecs="vp9"')||v.canPlayType('video/webm; codecs="vp09.00.10.08"'));
     for(const k in m){if(TV.vid){const el=document.createElement('video');el.muted=true;el.playsInline=true;el.loop=m[k].loop;el.preload='auto';el.src='assets/talent/anim/'+k+'.webm';el.load();el._last=0;TV.el[k]=el}
       else{const im=new Image();im.src='assets/talent/anim/'+k+'_sheet.webp';TV.el[k]=im}}TV.meta=m}).catch(()=>{})}
 const tvReady=k=>{const e=TV.meta&&TV.el[k];return!!e&&(TV.vid?e.readyState>=2:e.complete&&e.naturalWidth>0)};
-function tvPlay(k,now,restart){const e=TV.el[k];if(!TV.vid||!e)return;e._last=now;if(restart){try{e.currentTime=0}catch(_){}}if(e.paused&&!(e.ended&&!e.loop))e.play().catch(()=>{})}
+function tvPlay(k,now,restart){const e=TV.el[k];if(!TV.vid||!e)return;e._last=now;if(restart){try{e.currentTime=0}catch(_){}e._ct=-1}if(e.paused&&!(e.ended&&!e.loop))e.play().catch(()=>{});
+  // watchdog: a clip that stops advancing (blocked autoplay, decoder limit) switches to its sprite sheet
+  if(!e._stuck&&!(e.ended&&!e.loop)){if(e.currentTime!==e._ct){e._ct=e.currentTime;e._ctT=now}else if(now-(e._ctT||now)>1.5){e._stuck=true;const im=new Image();im.src='assets/talent/anim/'+k+'_sheet.webp';TV.sh[k]=im}}}
 function tvSweep(now){if(!TV.vid||!TV.meta)return;for(const k in TV.el){const e=TV.el[k];if(!e.paused&&now-e._last>1.2)e.pause()}}
 // draw clip k with its foot at (x,y); h = wanted body height; t0 = start time for sprite sheets
 function tvBlit(c,k,x,y,h,now,t0,alpha){const m=TV.meta[k],e=TV.el[k],sc=h/m.ref,dx=x-m.foot[0]*sc,dy=y-m.foot[1]*sc;c.save();if(alpha!=null)c.globalAlpha*=alpha;
-  if(TV.vid)c.drawImage(e,dx,dy,m.w*sc,m.h*sc);else{const S=m.sheet;let f=Math.floor((now-(t0||0))*S.fps);f=m.loop?((f%S.n)+S.n)%S.n:Math.min(S.n-1,Math.max(0,f));c.drawImage(e,(f%S.cols)*S.fw,Math.floor(f/S.cols)*S.fh,S.fw,S.fh,dx,dy,m.w*sc,m.h*sc)}c.restore()}
+  const sh=TV.vid&&e._stuck&&TV.sh[k]&&TV.sh[k].complete&&TV.sh[k].naturalWidth?TV.sh[k]:null;
+  if(TV.vid&&!sh)c.drawImage(e,dx,dy,m.w*sc,m.h*sc);else{const S=m.sheet,src=sh||e;let f=Math.floor((now-(t0||0))*S.fps);f=m.loop?((f%S.n)+S.n)%S.n:Math.min(S.n-1,Math.max(0,f));c.drawImage(src,(f%S.cols)*S.fw,Math.floor(f/S.cols)*S.fh,S.fw,S.fh,dx,dy,m.w*sc,m.h*sc)}c.restore()}
 const KSC=[1,1,1,1,1,1,.91,.68,.93,1,1,1];// PNG fallback: crouched / jumping kids drawn smaller so all kids share one scale
 const kidClip=i=>'k'+String(i+1).padStart(2,'0');
 /* ---------- lively 2D extras: shine sweeps, audience, dust, equalizer ---------- */
@@ -68,7 +71,7 @@ function guestTick(a,dt){const th=a.S.th,L=a.T();th.guests.forEach((g,k)=>{if(!g
 /* ---------- drawing helpers ---------- */
 function drawPerformer(a,img,x,y,s,p,tier,glow){const c=a.ctx,k3=kid(a,img),im=k3||STK[img];c.save();c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x,y+2,34*s,8*s,0,0,7);c.fill();
   if(glow&&!a.lite){c.globalCompositeOperation='lighter';a.glow(x,y-50*s,70*s,glow);c.globalCompositeOperation='source-over'}
-  tvInit();const kc=kidClip(img%12);if(k3&&tvReady(kc)){tvPlay(kc,a.now);tvBlit(c,kc,x,y+(p.gold?(p.dy||0):0),150*s,a.now,0);c.restore();return}
+  tvInit();const kc=kidClip(img%12);if(k3&&tvReady(kc)){tvPlay(kc,a.now);tvBlit(c,kc,x,y+(p.gold?(p.dy||0):(p.dy||0)*.35),150*s,a.now,0);c.restore();return}
   c.translate(x,y+(p.dy||0));c.rotate(p.rot||0);
   if(k3){const k=150*s/420*(KSC[img%12]||1),sq=p.sq||1;c.scale((p.sx||1)*k*(2-sq),k*sq);c.drawImage(im,-im.width/2,-im.height)}
   else if(im.complete&&im.naturalWidth){const h=92*s,k=h/im.height,sq=p.sq||1;c.scale((p.sx||1)*k*(2-sq),k*sq);c.drawImage(im,-im.width/2,-im.height)}
@@ -80,7 +83,7 @@ function drawJudge(a,k,x,y,vote,show){const c=a.ctx,th=a.S.th,img=a.IMG['talent/
     if(tvReady(ki)){const yes=show&&vote===1,cur=th.cur;if(yes&&J.for!==cur&&tvReady(kc)){J.for=cur;J.t0=now;tvPlay(kc,now,true)}
       const cheering=J.t0!=null&&now-J.t0<TV.meta[kc].frames/TV.meta[kc].fps-.05;
       const kk=cheering?kc:ki;if(cheering){tvPlay(kc,now);tvBlit(c,kc,x,y+40,h,now,J.t0)}else{J.t0=null;tvPlay(ki,now);tvBlit(c,ki,x,y+40,h,now,k*.7)}
-      if(gu){const m=TV.meta[kk],sc=h/m.ref,e=TV.el[kk],fps=TV.vid?null:m.sheet.fps;let f=TV.vid?Math.round(e.currentTime*m.fps):Math.floor((now-(cheering?J.t0:k*.7))*fps)*3;f=Math.max(0,Math.min(m.head.length-1,m.loop?f%m.frames:f));
+      if(gu){const m=TV.meta[kk],sc=h/m.ref,e=TV.el[kk],fps=m.sheet.fps;let f=TV.vid&&!e._stuck?Math.round(e.currentTime*m.fps):Math.floor((now-(cheering?J.t0:k*.7))*fps)*3;f=Math.max(0,Math.min(m.head.length-1,m.loop?f%m.frames:f));
         const hd=m.head[f],F=FACE['j'+(k+1)];face={x:x-m.foot[0]*sc+(hd[0]+F[0])*sc,y:y+40-m.foot[1]*sc+(hd[1]+F[1])*sc,r:F[2]*sc}}}
     else{const w=img.width*h/img.height;c.drawImage(img,x-w/2,y+40-h+bob,w,h);if(gu)face={x,y:y+40-h*.66+bob,r:h*.17}}}
   else{const [sk,hair,suit]=JUDGE_COL[k];c.fillStyle=suit;a.rr(x-34,y-4+bob,68,56,18);c.fill();c.fillStyle=sk;c.beginPath();c.arc(x,y-28+bob,24,0,7);c.fill();c.fillStyle=hair;c.beginPath();c.arc(x,y-34+bob,25,Math.PI,0);c.fill();

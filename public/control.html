@@ -62,6 +62,7 @@ code{background:#120d26;padding:2px 6px;border-radius:6px;overflow-wrap:anywhere
     <div class="grid">
       <button data-t="join">👋 Join</button><button data-t="join5">👥 Join ×5</button><button data-t="comment">💬 Comment</button>
       <button data-t="like">❤️ Like ×30</button><button data-t="follow">⭐ Follow</button><button data-t="share">🔗 Share</button>
+      <button data-t="up">👍 Vote yes</button><button data-t="down">👎 Vote no</button>
       <button data-g="0">🌹 Small · 1</button><button data-g="1">🍩 Medium · 30</button><button data-g="2">🎆 Big · 199</button><button data-g="3">🦁 Huge · 1000</button>
       <button data-g="4">🎉 GG · 1</button><button data-g="5">🫰 Finger Heart · 5</button><button data-g="6">💖 Hand Hearts · 100</button><button data-g="7">🐶 Corgi · 299</button>
       <button data-c="launch">🚀 Launch now</button><button data-c="reset">↺ Reset game</button>
@@ -139,6 +140,7 @@ document.querySelector('.grid').addEventListener('click',e=>{const b=e.target.cl
   if(t==='join')test({type:'join',user:ru()});if(t==='join5')for(let i=0;i<5;i++)test({type:'join',user:ru()});
   if(t==='comment')test({type:'comment',user:anyU(),text:['မင်္ဂလာပါ 🙏','VIP ချင်တယ်','ပျံတော့ 🎈','so pretty 😍'][Math.floor(Math.random()*4)]});
   if(t==='like')test({type:'like',user:anyU(),count:30});if(t==='follow')test({type:'follow',user:anyU()});if(t==='share')test({type:'share',user:ru()});
+  if(t==='up')test({type:'comment',user:anyU(),text:'👍'});if(t==='down')test({type:'comment',user:anyU(),text:'👎'});
   if(g)test({type:'gift',user:anyU(),gift:{...GIFTS[+g],repeat:1}});
   if(c)api('/api/control',{action:c});
 });

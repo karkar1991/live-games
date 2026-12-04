@@ -58,6 +58,12 @@ function drawCrowd(a){const c=a.ctx,th=a.S.th,cur=th.cur,b=a.beat,t=a.now,hype=t
       if(!a.lite&&(p.stick||hype)){const col=th.buzz>0?'rgba(255,209,102,':'hsla('+((p.hue+b*40)%360)+',100%,65%,';c.globalCompositeOperation='lighter';c.strokeStyle=th.buzz>0?'#ffd166':'hsl('+((p.hue+b*40)%360)+',100%,70%)';c.lineWidth=3;c.beginPath();c.moveTo(ex,ey);c.lineTo(ex+Math.sin(sw)*12,ey-Math.cos(sw)*12);c.stroke();a.glow(ex,ey-6,14,col+'.35)');c.globalCompositeOperation='source-over'}
       else if(p.phone&&!a.lite){c.globalCompositeOperation='lighter';a.glow(ex,ey-2,10,'rgba(200,230,255,.5)');c.fillStyle='#e8f4ff';c.fillRect(ex-2,ey-5,4,6);c.globalCompositeOperation='source-over'}}});c.restore()}
 function drawEq(a,x,y,w,h,col){const c=a.ctx,b=a.beat,n=9,bw=w/n;for(let i=0;i<n;i++){const v=.25+.75*Math.abs(Math.sin(b*Math.PI*(1+i%3*.5)+i*1.3))*Math.pow(1-(b%1)*.6,1);c.fillStyle=col;a.rr(x+i*bw+1,y+h-h*v,bw-3,h*v,2);c.fill()}}
+/* ---------- guest judges: Galaxy / 1000+ coins takes a seat for 10 min (centre → left → right; full = the longest-seated one leaves) ---------- */
+const GUEST_SEC=600,SEAT_ORDER=[1,0,2],FACE={j1:[0,108,52],j2:[0,82,48],j3:[0,86,46]};
+function seatGuest(a,u){const th=a.S.th,G=th.guests;let k=G.findIndex(g=>g&&g.u.id===u.id);
+  if(k<0)k=SEAT_ORDER.find(i=>!G[i]);if(k==null)k=SEAT_ORDER.reduce((o,i)=>G[i].t0<G[o].t0?i:o,SEAT_ORDER[0]);
+  const old=G[k];if(old&&old.u.id!==u.id)a.S.crowns.delete(old.u.id);G[k]={u,t0:a.now,pop:0};a.S.crowns.add(u.id);return k}
+function guestTick(a,dt){const th=a.S.th,L=a.T();th.guests.forEach((g,k)=>{if(!g)return;g.pop=Math.min(1,g.pop+dt*2);if(a.now-g.t0>GUEST_SEC){a.S.crowns.delete(g.u.id);th.guests[k]=null;a.announce(a.say2(L.sayBack,{name:g.u.name}),4)}})}
 /* ---------- drawing helpers ---------- */
 function drawPerformer(a,img,x,y,s,p,tier,glow){const c=a.ctx,k3=kid(a,img),im=k3||STK[img];c.save();c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x,y+2,34*s,8*s,0,0,7);c.fill();
   if(glow&&!a.lite){c.globalCompositeOperation='lighter';a.glow(x,y-50*s,70*s,glow);c.globalCompositeOperation='source-over'}
@@ -68,25 +74,32 @@ function drawPerformer(a,img,x,y,s,p,tier,glow){const c=a.ctx,k3=kid(a,img),im=k
   else{c.fillStyle=TCOL[tier];c.beginPath();c.ellipse(0,-40*s,30*s,38*s,0,0,7);c.fill()}
   c.restore()}
 function nameTag(a,u,x,y,col){const c=a.ctx,nm=a.short(u.name,12);c.font=a.F(700,13);const w=c.measureText(nm).width+40;a.rr(x-w/2,y-12,w,24,12);c.fillStyle='rgba(10,4,30,.85)';c.fill();c.lineWidth=2;c.strokeStyle=col||'#ffd166';c.stroke();a.drawAv(u,x-w/2+13,y,9,col||'#ffd166',1.5);a.txt(nm,x-w/2+27,y+.5,13,'#fff','left',700)}
-function drawJudge(a,k,x,y,vote,show){const c=a.ctx,th=a.S.th,img=a.IMG['talent/judge'+(k+1)],now=a.now,bob=Math.sin(now*1.6+k)*2;
-  if(k===1&&th.guest){const u=th.guest;c.save();c.fillStyle='#ffd166';a.rr(x-30,y-6+bob,60,50,14);c.fill();a.drawAv(u,x,y-28+bob,30,'#ffd166',4);a.crown(x,y-62+bob,1.1);c.restore();a.txt(a.short(u.name,10),x,y+52,11,'#ffd166','center',700,3)}
-  else if(img){const h=a.IMG['talent/bg']?132:150;tvInit();const ki='j'+(k+1)+'_idle',kc='j'+(k+1)+'_cheer',J=TV.jst[k];
+function drawJudge(a,k,x,y,vote,show){const c=a.ctx,th=a.S.th,img=a.IMG['talent/judge'+(k+1)],now=a.now,bob=Math.sin(now*1.6+k)*2,gu=th.guests[k];let face=null;
+  if(img){const h=a.IMG['talent/bg']?132:150;tvInit();const ki='j'+(k+1)+'_idle',kc='j'+(k+1)+'_cheer',J=TV.jst[k];
     if(tvReady(ki)){const yes=show&&vote===1,cur=th.cur;if(yes&&J.for!==cur&&tvReady(kc)){J.for=cur;J.t0=now;tvPlay(kc,now,true)}
       const cheering=J.t0!=null&&now-J.t0<TV.meta[kc].frames/TV.meta[kc].fps-.05;
-      if(cheering){tvPlay(kc,now);tvBlit(c,kc,x,y+40,h,now,J.t0)}else{J.t0=null;tvPlay(ki,now);tvBlit(c,ki,x,y+40,h,now,k*.7)}}
-    else{const w=img.width*h/img.height;c.drawImage(img,x-w/2,y+40-h+bob,w,h)}}
+      const kk=cheering?kc:ki;if(cheering){tvPlay(kc,now);tvBlit(c,kc,x,y+40,h,now,J.t0)}else{J.t0=null;tvPlay(ki,now);tvBlit(c,ki,x,y+40,h,now,k*.7)}
+      if(gu){const m=TV.meta[kk],sc=h/m.ref,e=TV.el[kk],fps=TV.vid?null:m.sheet.fps;let f=TV.vid?Math.round(e.currentTime*m.fps):Math.floor((now-(cheering?J.t0:k*.7))*fps)*3;f=Math.max(0,Math.min(m.head.length-1,m.loop?f%m.frames:f));
+        const hd=m.head[f],F=FACE['j'+(k+1)];face={x:x-m.foot[0]*sc+(hd[0]+F[0])*sc,y:y+40-m.foot[1]*sc+(hd[1]+F[1])*sc,r:F[2]*sc}}}
+    else{const w=img.width*h/img.height;c.drawImage(img,x-w/2,y+40-h+bob,w,h);if(gu)face={x,y:y+40-h*.66+bob,r:h*.17}}}
   else{const [sk,hair,suit]=JUDGE_COL[k];c.fillStyle=suit;a.rr(x-34,y-4+bob,68,56,18);c.fill();c.fillStyle=sk;c.beginPath();c.arc(x,y-28+bob,24,0,7);c.fill();c.fillStyle=hair;c.beginPath();c.arc(x,y-34+bob,25,Math.PI,0);c.fill();
     c.fillStyle='#1d1b2e';[-8,8].forEach(d=>{c.beginPath();c.arc(x+d,y-28+bob,3,0,7);c.fill()});c.strokeStyle='#7a2d2d';c.lineWidth=2.5;c.beginPath();c.arc(x,y-21+bob,7,.15*Math.PI,.85*Math.PI);c.stroke()}
+  if(gu){if(!face)face={x,y:y-28+bob,r:30};const pk=a.easeBack(gu.pop),r=face.r*1.12*pk;if(!a.lite){c.save();c.globalCompositeOperation='lighter';a.glow(face.x,face.y,r*1.8,'rgba(255,209,102,.45)');c.restore()}
+    a.drawAv(gu.u,face.x,face.y,r,'#ffd166',3.5);a.crown(face.x,face.y-r-4,.9*pk);
+}
   if(show&&vote!=null){const L=a.T(),yes=vote===1,sc=Math.min(1,show*5);c.save();c.translate(x,y-92);c.scale(sc,sc);a.rr(-36,-18,72,36,8);c.fillStyle=yes?'#1D9E75':'#5F5E5A';c.fill();c.lineWidth=3;c.strokeStyle='#fff';c.stroke();a.txt(yes?L.yes:L.maybe,0,1,yes?20:15,'#fff','center',700);c.restore()}}
+function guestPlate(a,x,y,gu){const c=a.ctx,left=Math.max(0,GUEST_SEC-(a.now-gu.t0)),mm=Math.floor(left/60),ss=String(Math.floor(left%60)).padStart(2,'0'),nm='👑 '+a.short(gu.u.name,9)+'  ⏱ '+mm+':'+ss;
+  c.font=a.F(700,11);const w=c.measureText(nm).width+16;a.rr(x-w/2,y,w,20,10);c.fillStyle='rgba(10,4,30,.9)';c.fill();c.lineWidth=1.5;c.strokeStyle=left<60?'#ff8fa3':'#ffd166';c.stroke();a.txt(nm,x,y+10.5,11,left<60?'#ff8fa3':'#ffd166','center',700)}
 function drawDesk(a){const c=a.ctx,th=a.S.th,y=a.IMG['talent/bg']?706:556,cur=th.cur,show=cur&&cur.phase==='result'?cur.t:cur&&cur.phase==='exit'?1:0;
   [[130,0],[270,1],[410,2]].forEach(([x,k])=>drawJudge(a,k,x,y-6,cur&&cur.votes?cur.votes[k]:null,show));
   {const dg=c.createLinearGradient(0,y+26,0,y+112);dg.addColorStop(0,'#5a3418');dg.addColorStop(1,'#2a1608');c.fillStyle=dg;a.rr(30,y+26,480,86,10);c.fill();c.fillStyle='#8a5a32';a.rr(30,y+26,480,10,5);c.fill();shine(a,30,y+26,480,86,10,5,'rgba(255,220,170,.18)');
     const b=a.beat,gold=th.buzz>0;for(let i=0;i<24;i++){const lx=44+i*19.5,on=(Math.floor(b*2)+i)%3===0;c.fillStyle=on?(gold?'#ffd166':'hsl('+((i*25+b*30)%360)+',100%,70%)'):'rgba(255,255,255,.12)';c.beginPath();c.arc(lx,y+60,2.6,0,7);c.fill();if(on&&!a.lite){c.save();c.globalCompositeOperation='lighter';a.glow(lx,y+60,9,gold?'rgba(255,209,102,.5)':'rgba(255,180,255,.35)');c.restore()}}}
+  [[130,0],[270,1],[410,2]].forEach(([x,k])=>{if(th.guests[k])guestPlate(a,x,y+30,th.guests[k])});
   // golden buzzer
   const press=th.buzz>0?Math.min(1,(1.2-th.buzz)*6):0,bx=270,by=y+74;if(th.buzz>0&&!a.lite)a.glow(bx,by-6,90,'rgba(255,209,102,.6)');else if(!a.lite){c.save();c.globalCompositeOperation='lighter';a.glow(bx,by-6,50+10*Math.pow(1-(a.beat%1),3),'rgba(255,209,102,'+(.18+.14*Math.pow(1-(a.beat%1),3))+')');c.restore()}
   c.fillStyle='#854F0B';c.beginPath();c.ellipse(bx,by+10,46,14,0,0,7);c.fill();c.fillStyle='#BA7517';c.beginPath();c.ellipse(bx,by+4,42,12,0,0,7);c.fill();
   c.fillStyle='#ffd166';c.beginPath();c.ellipse(bx,by-6+press*6,36,22-press*8,0,Math.PI,0);c.lineTo(bx+36,by-2+press*6);c.ellipse(bx,by-2+press*6,36,10,0,0,Math.PI);c.fill();c.fillStyle='#fff3b0';c.beginPath();c.ellipse(bx-10,by-16+press*6,10,5,-.3,0,7);c.fill();{const tw=(a.now*1.3)%3;if(tw<.6){const k=Math.sin(tw/.6*Math.PI),sx2=bx+14,sy2=by-20;c.save();c.fillStyle='rgba(255,255,255,'+k+')';c.translate(sx2,sy2);c.rotate(a.now);c.beginPath();for(let i=0;i<4;i++){c.rotate(Math.PI/2);c.moveTo(0,0);c.lineTo(1.6,-1.6);c.lineTo(0,-8*k);c.lineTo(-1.6,-1.6)}c.fill();c.restore()}}
-  const L=a.T();a.txt(th.guest?L.judgeIs+' '+a.short(th.guest.name,10):L.judges,bx,y+104,12,'#ffd166','center',700,3)}
+  const L=a.T();{const n=th.guests.filter(Boolean).length;a.txt(n?L.guestN.replace('{n}',n):L.judges,bx,y+104,12,'#ffd166','center',700,3)}}
 /* moving stage lights: beams from the top rig sweep to the beat, LED shimmer, floor pools; gold on Golden Buzzer */
 const RIG_X=[80,153,218,312,384,452],HUES=[300,190,50,330,210,40];
 function drawLights(a){const c=a.ctx,th=a.S.th,cur=th.cur,b=a.beat,t=a.now,on=cur&&(cur.phase==='perform'||cur.phase==='judge'||cur.phase==='result'),gold=th.buzz>0||(cur&&cur.gold&&cur.phase!=='enter'),fin=!!th.final;
@@ -160,24 +173,24 @@ LiveGame.register({
  art:['judge1','judge2','judge3','bg.jpg','p01','p02','p03','p04','p05','p06','p07','p08','p09','p10','p11','p12'],
  colors:{page:{bg:'#07040f',card:'#150c2b',line:'#2e1a55',btn:'#22124a',accent:'#ffd166',mute:'#c4b5fd'}},
  TX:{
-  mm:{title:'🏆 ပါရမီရှင် ပြိုင်ပွဲ',finalists:'Final',queue:'ယောက် audition စောင့်နေ',backstage:'ဇာတ်ခုံနောက်',judges:'ဒိုင်လူကြီးများ',judgeIs:'ဒိုင်:',yes:'YES',maybe:'ထပ်ကြိုး',drum:'ဒိုင်တွေ ဆုံးဖြတ်နေ...',
+  mm:{title:'🏆 ပါရမီရှင် ပြိုင်ပွဲ',finalists:'Final',queue:'ယောက် audition စောင့်နေ',backstage:'ဇာတ်ခုံနောက်',judges:'ဒိုင်လူကြီးများ',judgeIs:'ဒိုင်:',guestN:'👑 ဧည့်သည်ဒိုင် {n} ယောက်',yes:'YES',maybe:'ထပ်ကြိုး',drum:'ဒိုင်တွေ ဆုံးဖြတ်နေ...',
    acts:{dance:'ကခုန်',sing:'သီချင်း',magic:'မျက်လှည့်',beatbox:'Beatbox',juggle:'ဘောလုံးပစ်',ballet:'ဘဲလေး',guitar:'ဂီတာ',breakdance:'Breakdance',comedy:'ဟာသ'},open1:'Audition ဖွင့်ပါပြီ!',open2:'💬 Comment ရေးပြီး စင်ပေါ်တက်',
    res3:'🎉 Final ကို ရောက်ပြီ!',res2:'👏 အရမ်းတော်တယ်!',res1:'😊 နောက်တစ်ခါ ထပ်ကြိုး!',gold:'✨ GOLDEN BUZZER ✨',grand:'🏆 GRAND FINAL',
-   menu:['💬 Comment = audition တန်းစီ','❤️ Like = လက်ခုပ်သံ (YES ပိုရ)','👍 ရိုက် = အားပေး','🌹 1–9 coins = တန်းကျော် + မီးမောင်း','10+ = ဒိုင် ၃ ယောက်လုံး YES','100+ = GOLDEN BUZZER','1000+ = Golden Buzzer + ဒိုင်လူကြီး ဖြစ်'],
+   menu:['💬 Comment = audition တန်းစီ','❤️ Like = လက်ခုပ်သံ (YES ပိုရ)','👍 ရိုက် = အားပေး','🌹 1–9 coins = တန်းကျော် + မီးမောင်း','10+ = ဒိုင် ၃ ယောက်လုံး YES','100+ = GOLDEN BUZZER','🌌 Galaxy (1000+) = ဒိုင်လူကြီး ၁၀ မိနစ်'],
    help:'💬 Comment = audition   ❤️ = လက်ခုပ်   🎁 Gift = Golden Buzzer',
    fxTip:{hearts:'💖 နှလုံးမိုး!',confetti:'🎉 စက္ကူပန်း!',gold:'✨ ရွှေမိုး!'},
-   sayFinal:'Grand Final စပါပြီ! Finalist အားလုံး စင်ပေါ် ကြွပါ',sayGold:'Golden Buzzer! {name} က တန်းပြီး Final ရောက်ပါပြီ',sayJudge:'{name} က ဒိုင်လူကြီး ဖြစ်သွားပါပြီ',
+   sayFinal:'Grand Final စပါပြီ! Finalist အားလုံး စင်ပေါ် ကြွပါ',sayGold:'Golden Buzzer! {name} က တန်းပြီး Final ရောက်ပါပြီ',sayJudge:'{name} က ၁၀ မိနစ် ဒိုင်လူကြီး ဖြစ်သွားပါပြီ',sayBack:'{name} ကျေးဇူးတင်ပါတယ်။ ဒိုင်လူကြီး ပြန်ရောက်ပါပြီ',
    sayGift:['','{name} ရေ {gift} အတွက် ကျေးဇူးပါ၊ တန်းကျော်ပြီ','{name} ရေ ကျေးဇူးပါ၊ ဒိုင်တွေ YES ပေးမယ်','ဝိုး {name}! Golden Buzzer!','အံ့သြစရာ! {name} ဒိုင်လူကြီး ဖြစ်သွားပြီ!']},
-  en:{title:'🏆 TALENT SHOW',finalists:'Finalists',queue:'waiting to audition',backstage:'backstage',judges:'The judges',judgeIs:'Judge:',yes:'YES',maybe:'MAYBE',drum:'Judges are deciding...',
+  en:{title:'🏆 TALENT SHOW',finalists:'Finalists',queue:'waiting to audition',backstage:'backstage',judges:'The judges',judgeIs:'Judge:',guestN:'👑 {n} guest judge(s)',yes:'YES',maybe:'MAYBE',drum:'Judges are deciding...',
    acts:{dance:'Dance',sing:'Singing',magic:'Magic',beatbox:'Beatbox',juggle:'Juggling',ballet:'Ballet',guitar:'Guitar',breakdance:'Breakdance',comedy:'Comedy'},open1:'Auditions are open!',open2:'💬 Comment to take the stage',
    res3:"🎉 You're going to the final!",res2:'👏 Great performance!',res1:'😊 Nice try, come back soon!',gold:'✨ GOLDEN BUZZER ✨',grand:'🏆 GRAND FINAL',
-   menu:['💬 Comment = audition','❤️ Like = applause (more YES)','👍 = cheer','🌹 1–9 coins = skip + spotlight','10+ coins = 3× YES','100+ = GOLDEN BUZZER','1000+ = golden buzzer + become a judge'],
+   menu:['💬 Comment = audition','❤️ Like = applause (more YES)','👍 = cheer','🌹 1–9 coins = skip + spotlight','10+ coins = 3× YES','100+ = GOLDEN BUZZER','🌌 Galaxy (1000+) = judge for 10 min'],
    help:'💬 Comment = audition   ❤️ = applause   🎁 Gift = golden buzzer',
    fxTip:{hearts:'💖 Love rain!',confetti:'🎉 Confetti!',gold:'✨ Gold rain!'},
-   sayFinal:'Grand final! All finalists to the stage!',sayGold:'Golden buzzer! {name} goes straight to the final!',sayJudge:'{name} is now a judge!',
+   sayFinal:'Grand final! All finalists to the stage!',sayGold:'Golden buzzer! {name} goes straight to the final!',sayJudge:'{name} is now a judge for 10 minutes!',sayBack:'Thank you {name}! Our judge is back.',
    sayGift:['','Thanks {name} for the {gift}! Skip the line!','Thanks {name}! Three yes from the judges!','Wow {name}! Golden buzzer!','Incredible! {name} becomes a judge!']}},
  comments:['me next 🎤','👍👍','go go go 🔥','ကခုန်မယ် 💃','so talented 😍'],
- init(a){Object.assign(a.S.th,{queue:[],cur:null,seq:0,fin:[],final:null,guest:null,buzz:0,applause:0,tip:null})},
+ init(a){Object.assign(a.S.th,{queue:[],cur:null,seq:0,fin:[],final:null,guests:[null,null,null],buzz:0,applause:0,tip:null})},
  someUser(a){const q=a.S.th.queue;return q.length?a.pick(q).u:null},
  on(a,type,u,o){const th=a.S.th,L=a.T();
   if(type==='join'){enqueue(a,u,0,0);if(!o.silent)a.sayWelcome(u);return}
@@ -185,13 +198,13 @@ LiveGame.register({
   if(type==='like'){th.applause=Math.min(10,th.applause+o.count*.05);if(!a.lite)for(let i=0;i<Math.min(4,o.count);i++)a.P.push({k:'heart',c:a.pick(['#ff4d6d','#ff85a1','#ffd166']),x:a.rnd(120,420),y:a.rnd(340,420),vx:a.rnd(-20,20),vy:a.rnd(-90,-40),l:1.4});return}
   if(type==='follow'){enqueue(a,u,0,0);a.burst(270,300,20,['#ffd166','#fff']);return}
   if(type==='share'){confetti(a,30,false);return}
-  if(type==='gift'){enqueue(a,u,o.v,o.tier);a.announce(a.say2(L.sayGift[o.tier],{name:u.name,gift:o.name}),4+o.tier);a.sfx.fan(o.tier);
+  if(type==='gift'){if(/galaxy/i.test(o.name||''))o.tier=Math.max(o.tier,4);enqueue(a,u,o.v,o.tier);a.announce(a.say2(L.sayGift[o.tier],{name:u.name,gift:o.name}),4+o.tier);a.sfx.fan(o.tier);
    if(/heart/i.test(o.name)){for(let i=0;i<(a.lite?10:30);i++)a.P.push({k:'heart',c:a.pick(['#ff4d6d','#ff85a1','#f72585']),x:a.rnd(20,W-20),y:a.rnd(-300,0),vx:0,vy:a.rnd(70,140),sway:20,ph:a.rnd(0,6),l:8,s:a.rnd(1.2,2)});th.tip={text:L.fxTip.hearts,t:0}}
    else if(/\bgg\b|confetti/i.test(o.name)){confetti(a,80,false);th.tip={text:L.fxTip.confetti,t:0}}
    if(o.tier>=3)a.photoRain(u,o.tier>=4?28:14);if(!th.cur&&!th.final)nextAct(a);return}
   if(type==='fill'){['MgMg','Su Su','Ko Aung','Thiri','Jessi','Tom','Aye Aye','Nilar','Leo','Mia'].forEach(n=>enqueue(a,a.U({id:'fill_'+n+Math.random(),name:n}),0,0));if(!th.cur)nextAct(a);return}
   if(type==='control'&&o.action==='launch'){if(th.fin.length)startFinal(a)}},
- update(a,dt){const th=a.S.th,L=a.T();tvSweep(a.now);th.buzz=Math.max(0,th.buzz-dt);th.applause=Math.max(0,th.applause-dt*.3);if(th.tip){th.tip.t+=dt;if(th.tip.t>2.6)th.tip=null}
+ update(a,dt){const th=a.S.th,L=a.T();tvSweep(a.now);guestTick(a,dt);th.buzz=Math.max(0,th.buzz-dt);th.applause=Math.max(0,th.applause-dt*.3);if(th.tip){th.tip.t+=dt;if(th.tip.t>2.6)th.tip=null}
   th.fin.forEach(f=>f.t+=dt);
   if(th.final){th.final.t+=dt;if(Math.random()<dt*3)a.burst(a.rnd(60,480),a.rnd(120,320),40);if(th.final.t>7){th.final=null;th.fin=[]}return}
   if(!th.cur){if(th.queue.length)nextAct(a);return}
@@ -203,7 +216,7 @@ LiveGame.register({
     if(c.t>c.perf){c.phase='judge';c.t=0}}
   else if(c.phase==='judge'&&c.t>1.4){c.phase='result';c.t=0;c.votes=decideVotes(a,c);const yes=c.votes.reduce((s,x)=>s+x,0);
     if(c.tier>=3){c.gold=true;th.buzz=1.2;c.res=L.gold;confetti(a,120,true);a.S.flash=.5;a.S.shake=.4;a.announce(a.say2(L.sayGold,{name:c.u.name}),5);a.sfx.fan(4);
-      if(c.tier>=4){th.guest=c.u;a.S.crowns.add(c.u.id);setTimeout(()=>a.announce(a.say2(L.sayJudge,{name:c.u.name}),5),2500)}}
+      if(c.tier>=4){seatGuest(a,c.u);setTimeout(()=>a.announce(a.say2(L.sayJudge,{name:c.u.name}),5),2500)}}
     else{c.res=yes===3?L.res3:yes===2?L.res2:L.res1;if(yes===3){confetti(a,50,false);a.sfx.chime()}else a.sfx.pop()}
     c.final=c.gold||yes===3}
   else if(c.phase==='result'&&c.t>(c.gold?3.2:1.8)){c.phase='exit';c.t=0;if(c.final)toFinal(a,c,!!c.gold)}

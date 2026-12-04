@@ -27,9 +27,25 @@ function decideVotes(a,c){const th=a.S.th;if(c.tier>=2)return[1,1,1];const p=.45
 function toFinal(a,c,gold){const th=a.S.th;th.fin.push({u:c.u,img:c.img,gold,t:0});if(th.fin.length>=FIN_MAX)startFinal(a)}
 function startFinal(a){const th=a.S.th;if(th.final)return;th.final={t:0,list:th.fin.slice(-FIN_MAX)};a.S.banner={big:a.T().grand,sub:'',t:0,dur:3,col:'#ffd166'};a.drop&&a.drop();a.announce(a.T().sayFinal,4);a.sfx.fan(4);a.S.flash=.6}
 
+/* ---------- video clips (assets/talent/anim, keyed by tools/key_talent.py): kids k01-k12, judges j1-j3 idle/cheer ----------
+   WebM VP9 alpha in Chrome/OBS; Safari/iPhone use *_sheet.webp. Missing or still loading -> the PNG art is drawn instead. */
+const TV={meta:null,vid:false,el:{},jst:[{},{},{}]};
+function tvInit(){if(TV.meta!==null)return;TV.meta=false;
+  fetch('assets/talent/anim/clips.json').then(r=>r.ok?r.json():null).then(m=>{if(!m)return;const v=document.createElement('video'),ua=navigator.userAgent,safari=/^((?!chrome|chromium|android|crios|edg).)*safari/i.test(ua)||/iPhone|iPad/.test(ua);
+    TV.vid=!safari&&!!(v.canPlayType('video/webm; codecs="vp9"')||v.canPlayType('video/webm; codecs="vp09.00.10.08"'));
+    for(const k in m){if(TV.vid){const el=document.createElement('video');el.muted=true;el.playsInline=true;el.loop=m[k].loop;el.preload='auto';el.src='assets/talent/anim/'+k+'.webm';el.load();el._last=0;TV.el[k]=el}
+      else{const im=new Image();im.src='assets/talent/anim/'+k+'_sheet.webp';TV.el[k]=im}}TV.meta=m}).catch(()=>{})}
+const tvReady=k=>{const e=TV.meta&&TV.el[k];return!!e&&(TV.vid?e.readyState>=2:e.complete&&e.naturalWidth>0)};
+function tvPlay(k,now,restart){const e=TV.el[k];if(!TV.vid||!e)return;e._last=now;if(restart){try{e.currentTime=0}catch(_){}}if(e.paused&&!(e.ended&&!e.loop))e.play().catch(()=>{})}
+function tvSweep(now){if(!TV.vid||!TV.meta)return;for(const k in TV.el){const e=TV.el[k];if(!e.paused&&now-e._last>1.2)e.pause()}}
+// draw clip k with its foot at (x,y); h = wanted body height; t0 = start time for sprite sheets
+function tvBlit(c,k,x,y,h,now,t0,alpha){const m=TV.meta[k],e=TV.el[k],sc=h/m.ref,dx=x-m.foot[0]*sc,dy=y-m.foot[1]*sc;c.save();if(alpha!=null)c.globalAlpha*=alpha;
+  if(TV.vid)c.drawImage(e,dx,dy,m.w*sc,m.h*sc);else{const S=m.sheet;let f=Math.floor((now-(t0||0))*S.fps);f=m.loop?((f%S.n)+S.n)%S.n:Math.min(S.n-1,Math.max(0,f));c.drawImage(e,(f%S.cols)*S.fw,Math.floor(f/S.cols)*S.fh,S.fw,S.fh,dx,dy,m.w*sc,m.h*sc)}c.restore()}
+const kidClip=i=>'k'+String(i+1).padStart(2,'0');
 /* ---------- drawing helpers ---------- */
 function drawPerformer(a,img,x,y,s,p,tier,glow){const c=a.ctx,k3=kid(a,img),im=k3||STK[img];c.save();c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x,y+2,34*s,8*s,0,0,7);c.fill();
   if(glow&&!a.lite){c.globalCompositeOperation='lighter';a.glow(x,y-50*s,70*s,glow);c.globalCompositeOperation='source-over'}
+  tvInit();const kc=kidClip(img%12);if(k3&&tvReady(kc)){tvPlay(kc,a.now);tvBlit(c,kc,x,y+(p.gold?(p.dy||0):0),150*s,a.now,0);c.restore();return}
   c.translate(x,y+(p.dy||0));c.rotate(p.rot||0);
   if(k3){const k=150*s/420,sq=p.sq||1;c.scale((p.sx||1)*k*(2-sq),k*sq);c.drawImage(im,-im.width/2,-im.height)}
   else if(im.complete&&im.naturalWidth){const h=92*s,k=h/im.height,sq=p.sq||1;c.scale((p.sx||1)*k*(2-sq),k*sq);c.drawImage(im,-im.width/2,-im.height)}
@@ -38,7 +54,11 @@ function drawPerformer(a,img,x,y,s,p,tier,glow){const c=a.ctx,k3=kid(a,img),im=k
 function nameTag(a,u,x,y,col){const c=a.ctx,nm=a.short(u.name,12);c.font=a.F(700,13);const w=c.measureText(nm).width+40;a.rr(x-w/2,y-12,w,24,12);c.fillStyle='rgba(10,4,30,.85)';c.fill();c.lineWidth=2;c.strokeStyle=col||'#ffd166';c.stroke();a.drawAv(u,x-w/2+13,y,9,col||'#ffd166',1.5);a.txt(nm,x-w/2+27,y+.5,13,'#fff','left',700)}
 function drawJudge(a,k,x,y,vote,show){const c=a.ctx,th=a.S.th,img=a.IMG['talent/judge'+(k+1)],now=a.now,bob=Math.sin(now*1.6+k)*2;
   if(k===1&&th.guest){const u=th.guest;c.save();c.fillStyle='#ffd166';a.rr(x-30,y-6+bob,60,50,14);c.fill();a.drawAv(u,x,y-28+bob,30,'#ffd166',4);a.crown(x,y-62+bob,1.1);c.restore();a.txt(a.short(u.name,10),x,y+52,11,'#ffd166','center',700,3)}
-  else if(img){const h=a.IMG['talent/bg']?132:150,w=img.width*h/img.height;c.drawImage(img,x-w/2,y+40-h+bob,w,h)}
+  else if(img){const h=a.IMG['talent/bg']?132:150;tvInit();const ki='j'+(k+1)+'_idle',kc='j'+(k+1)+'_cheer',J=TV.jst[k];
+    if(tvReady(ki)){const yes=show&&vote===1,cur=th.cur;if(yes&&J.for!==cur&&tvReady(kc)){J.for=cur;J.t0=now;tvPlay(kc,now,true)}
+      const cheering=J.t0!=null&&now-J.t0<TV.meta[kc].frames/TV.meta[kc].fps-.05;
+      if(cheering){tvPlay(kc,now);tvBlit(c,kc,x,y+40,h,now,J.t0)}else{J.t0=null;tvPlay(ki,now);tvBlit(c,ki,x,y+40,h,now,k*.7)}}
+    else{const w=img.width*h/img.height;c.drawImage(img,x-w/2,y+40-h+bob,w,h)}}
   else{const [sk,hair,suit]=JUDGE_COL[k];c.fillStyle=suit;a.rr(x-34,y-4+bob,68,56,18);c.fill();c.fillStyle=sk;c.beginPath();c.arc(x,y-28+bob,24,0,7);c.fill();c.fillStyle=hair;c.beginPath();c.arc(x,y-34+bob,25,Math.PI,0);c.fill();
     c.fillStyle='#1d1b2e';[-8,8].forEach(d=>{c.beginPath();c.arc(x+d,y-28+bob,3,0,7);c.fill()});c.strokeStyle='#7a2d2d';c.lineWidth=2.5;c.beginPath();c.arc(x,y-21+bob,7,.15*Math.PI,.85*Math.PI);c.stroke()}
   if(show&&vote!=null){const L=a.T(),yes=vote===1,sc=Math.min(1,show*5);c.save();c.translate(x,y-92);c.scale(sc,sc);a.rr(-36,-18,72,36,8);c.fillStyle=yes?'#1D9E75':'#5F5E5A';c.fill();c.lineWidth=3;c.strokeStyle='#fff';c.stroke();a.txt(yes?L.yes:L.maybe,0,1,yes?20:15,'#fff','center',700);c.restore()}}
@@ -86,7 +106,7 @@ function drawStage(a,G){const c=a.ctx,th=a.S.th,cur=th.cur,b=a.beat,L=a.T(),BG=a
     else if(cur.act==='beatbox')p={sq:1-Math.pow(e,2)*.14};
     else if(cur.act==='ballet')p={rot:Math.sin(pb*Math.PI*.5)*.12,dy:-Math.abs(Math.sin(pb*Math.PI*.5))*10};else if(cur.act==='guitar')p={dy:-Math.abs(Math.sin(pb*Math.PI))*5,rot:Math.sin(pb*Math.PI)*.05};
     else if(cur.act==='breakdance')p={rot:Math.sin(pb*Math.PI)*.25,sq:1-Math.pow(e,3)*.12};else if(cur.act==='comedy')p={dy:-Math.abs(Math.sin(pb*Math.PI*2))*6,rot:Math.sin(pb*Math.PI)*.1};else p={dy:-Math.abs(Math.sin(pb*Math.PI*2))*8}}
-  if(cur.gold)p={dy:-Math.abs(Math.sin(b*Math.PI))*22,rot:Math.sin(b*Math.PI)*.2};
+  if(cur.gold)p={dy:-Math.abs(Math.sin(b*Math.PI))*22,rot:Math.sin(b*Math.PI)*.2,gold:1};
   // spotlight cone
   if(!a.lite&&(cur.tier||cur.gold)){const g=c.createLinearGradient(0,60,0,sp.y);g.addColorStop(0,'rgba(255,240,200,0)');g.addColorStop(1,cur.gold?'rgba(255,209,102,.4)':'rgba(255,240,200,.28)');c.fillStyle=g;c.beginPath();c.moveTo(x-10,60);c.lineTo(x+10,60);c.lineTo(x+90,sp.y+10);c.lineTo(x-90,sp.y+10);c.fill()}
   const ps=big?1.55:1.55,topH=big?240:150;drawPerformer(a,cur.img,x,sp.y,ps,p,cur.tier,cur.gold?'rgba(255,209,102,.45)':null);if(a.S.crowns.has(cur.u.id))a.crown(x,sp.y-topH+(p.dy||0),1.4);
@@ -149,7 +169,7 @@ LiveGame.register({
    if(o.tier>=3)a.photoRain(u,o.tier>=4?28:14);if(!th.cur&&!th.final)nextAct(a);return}
   if(type==='fill'){['MgMg','Su Su','Ko Aung','Thiri','Jessi','Tom','Aye Aye','Nilar','Leo','Mia'].forEach(n=>enqueue(a,a.U({id:'fill_'+n+Math.random(),name:n}),0,0));if(!th.cur)nextAct(a);return}
   if(type==='control'&&o.action==='launch'){if(th.fin.length)startFinal(a)}},
- update(a,dt){const th=a.S.th,L=a.T();th.buzz=Math.max(0,th.buzz-dt);th.applause=Math.max(0,th.applause-dt*.3);if(th.tip){th.tip.t+=dt;if(th.tip.t>2.6)th.tip=null}
+ update(a,dt){const th=a.S.th,L=a.T();tvSweep(a.now);th.buzz=Math.max(0,th.buzz-dt);th.applause=Math.max(0,th.applause-dt*.3);if(th.tip){th.tip.t+=dt;if(th.tip.t>2.6)th.tip=null}
   th.fin.forEach(f=>f.t+=dt);
   if(th.final){th.final.t+=dt;if(Math.random()<dt*3)a.burst(a.rnd(60,480),a.rnd(120,320),40);if(th.final.t>7){th.final=null;th.fin=[]}return}
   if(!th.cur){if(th.queue.length)nextAct(a);return}

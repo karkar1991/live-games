@@ -55,6 +55,7 @@ Grok cannot be called from here. When a short video clip is useful (intro, round
 | `public/assets/painter/body.png, armL.png, armR.png, head0-3.png` | parts | Painter puppet (Kar Kar's character). Pivots are in `RIG` in themes/painter.js. head0 normal, head1 eyes closed, head2 grin, head3 surprised. |
 | `public/assets/painter/anim/{paint,idle,dance,done}.webm` + `*_sheet.webp` + `clips.json` | from AI video | Painter animation clips (Gemini/Veo, green screen keyed by `tools/key_clips.py`). WebM VP9 alpha for Chrome/OBS, sprite sheets for Safari/iPhone. Used first; falls back to the puppet parts. |
 | `public/assets/talent/bg.jpg`, `p01-p12.png` | 720×1280 / 420px-tall kids, transparent | Talent Show painted stage (LED screen 25–50%, stage 54–66%) and 12 3D-cartoon kid performers (Gemini, green keyed). Act per kid is `PACT` in themes/talent.js. |
+| `public/assets/talent/anim/k01-k12.webm`, `j1-j3_idle/_cheer.webm` + `*_sheet.webp` + `clips.json` | from AI video (480×848 kids, judges) | Talent Show clips, green keyed by `tools/key_talent.py` (kNN = pNN kid, judges play cheer on a YES). Used first; the PNGs are the fallback. |
 | `public/assets/talent/judge1.png, judge2.png, judge3.png` | ~1024 tall, transparent | Talent Show judges (upper body, seated look). judge2 is the centre seat (a Huge gifter replaces it). Performers are p01-p12 (dj stickers only as fallback). |
 | `public/assets/dj/s01-s12.png` | ~300px tall, transparent | Original sticker dancers (made in ChatGPT). Anchored at bottom-center. |
 

@@ -21,7 +21,7 @@ function enqueue(a,u,v,tier){const th=a.S.th;if(th.cur&&th.cur.u.id===u.id&&th.c
   let j=th.queue.find(x=>x.u.id===u.id);if(!j){if(!tier&&th.queue.length>=60)return;j={u,tier:0,seq:++th.seq};th.queue.push(j)}
   j.tier=Math.max(j.tier,tier);th.queue.sort((x,y)=>y.tier-x.tier||x.seq-y.seq)}
 function nextAct(a){const th=a.S.th;const j=th.queue.shift();if(!j){th.cur=null;return}const h=hash(j.u.id+j.u.name),q=th.queue.length;
-  th.cur={u:j.u,tier:j.tier,img:h%12,act:kid(a,h%12)?PACT[h%12]:ACTS[h%ACTS.length],phase:'enter',t:0,perf:(j.tier?5:4)*(q>10?.65:q>5?.8:1),votes:null,cheer:0,up:false};a.sfx.pop()}
+  th.cur={u:j.u,tier:j.tier,img:h%12,act:kid(a,h%12)?PACT[h%12]:ACTS[h%ACTS.length],kidArt:!!kid(a,h%12),phase:'enter',t:0,perf:(j.tier?5:4)*(q>10?.65:q>5?.8:1),votes:null,cheer:0,up:false};a.sfx.pop()}
 function decideVotes(a,c){const th=a.S.th;if(c.tier>=2)return[1,1,1];const p=.45+Math.min(.35,c.cheer*.03+th.applause*.02)+(c.tier?.15:0);
   const v=[0,1,2].map(()=>Math.random()<p?1:0);if(c.tier===1&&v.reduce((s,x)=>s+x,0)<2)v[1]=v[2]=1;return v}
 function toFinal(a,c,gold){const th=a.S.th;th.fin.push({u:c.u,img:c.img,gold,t:0});if(th.fin.length>=FIN_MAX)startFinal(a)}
@@ -68,6 +68,55 @@ function seatGuest(a,u){const th=a.S.th,G=th.guests;let k=G.findIndex(g=>g&&g.u.
   if(k<0)k=SEAT_ORDER.find(i=>!G[i]);if(k==null)k=SEAT_ORDER.reduce((o,i)=>G[i].t0<G[o].t0?i:o,SEAT_ORDER[0]);
   const old=G[k];if(old&&old.u.id!==u.id)a.S.crowns.delete(old.u.id);G[k]={u,t0:a.now,pop:0};a.S.crowns.add(u.id);return k}
 function guestTick(a,dt){const th=a.S.th,L=a.T();th.guests.forEach((g,k)=>{if(!g)return;g.pop=Math.min(1,g.pop+dt*2);if(a.now-g.t0>GUEST_SEC){a.S.crowns.delete(g.u.id);th.guests[k]=null;a.announce(a.say2(L.sayBack,{name:g.u.name}),4)}})}
+/* ---------- music per act (engine sequencer, all original patterns — no songs) ---------- */
+const BASE_MUSIC={bpm:118,key:55,mode:'major',prog:[0,5,3,4],lead:'square',arp:'triangle',bass:'sawtooth',drums:'edm',pad:'triangle',density:.35};
+const pick8=(arr,i)=>arr[((i%arr.length)+arr.length)%arr.length];
+const MUS={
+ // 💃 dance: four-on-the-floor EDM, off-beat saw bass, bright stabs
+ dance:{bpm:124,key:57,mode:'minor',prog:[0,5,2,6],drums:'edm',offbass:true,stab:true,arp:'square',bass:'sawtooth',lead:'square',density:.3},
+ // 🕺 breakdance: boom-bap with a scratchy stab
+ breakdance:{bpm:94,key:50,mode:'minor',prog:[0,0,5,6],swing:true,custom(x){const{st,spb,note,drum,chord,deg}=x,c=chord(deg);
+   if(st===0||st===7||st===10)drum('kick');if(st===4||st===12)drum('snare');if(st%2===0)drum('hat');if(st===15&&x.bar%2)drum('hat');
+   if(st===0||st===10)note(c[0]-24,spb*5,'sine',.36);if(st===3||st===11)note(c[2]+12,spb*.6,'square',.05);if(st===14&&x.bar%4===3)note(c[0]+24,spb*1.2,'sawtooth',.04)}},
+ // 🎤 sing: warm pop ballad groove, sweet melody line
+ sing:{bpm:100,key:60,mode:'major',prog:[0,4,5,3],custom(x){const{st,spb,note,drum,chord,deg,penta,key}=x,c=chord(deg);
+   if(st===0||st===8)drum('kick');if(st===4||st===12)drum('clap');if(st%4===2)drum('hat');
+   if(st===0)note(c[0]-24,spb*7,'triangle',.3);if(st===8)note(c[0]-17,spb*7,'triangle',.24);
+   if(st===0)c.forEach(n=>note(n,spb*15,'triangle',.03));if(st%4===2)note(c[(st/2)%3]+12,spb*1.5,'sine',.05);
+   const mel=[0,2,4,2, 4,7,9,7, 9,7,4,2, 4,2,0,-1];if(st%2===0){const i=(x.bar%4)*8+st/2,v=mel[i%16];if(v>=0)note(key+12+penta[v%5]+12*Math.floor(v/5),spb*(st%8===0?3.5:1.8),'sine',.1)}}},
+ // 🩰 ballet: music-box waltz in 3/4
+ ballet:{bpm:92,key:64,mode:'major',prog:[0,3,4,0,5,1,4,4],steps:12,custom(x){const{st,spb,note,chord,deg,penta,key}=x,c=chord(deg);
+   if(st===0)note(c[0]-24,spb*4,'triangle',.3);if(st===4||st===8)c.forEach(n=>note(n-12,spb*2.5,'sine',.07));
+   const mel=[4,null,5,6,null,4, 7,null,6,5,null,4];if(st%2===0){const v=mel[(st/2+(x.bar%2)*6)%12];if(v!=null)note(key+12+penta[v%5]+12*Math.floor(v/5)+(x.bar%4>1?2:0),spb*3,'sine',.16)}
+   if(st===10&&x.bar%2)note(key+36,spb*2,'sine',.03)}},
+ // 🎸 guitar: acoustic strum D-DU-UDU, light cajon
+ guitar:{bpm:104,key:52,mode:'major',prog:[0,4,5,3],custom(x){const{st,spb,note,drum,chord,deg}=x,c=chord(deg,1),strum=(dir,v)=>{const ns=[c[0]-12,c[1]-12,c[2]-12,c[0],c[1]];(dir>0?ns:ns.slice().reverse()).forEach((n,i)=>note(n,spb*(dir>0?3:1.6),'sawtooth',v,i*.012))};
+   if([0,4,6,10,12,14].includes(st))strum(st===6||st===10||st===14?-1:1,st===0||st===4?.035:.022);if(st===0||st===8)note(c[0]-36,spb*4,'triangle',.28);
+   if(st===0||st===8)drum('kick');if(st===4||st===12)drum('clap')}},
+ // 🎩 magic: mysterious minor celesta + low drone
+ magic:{bpm:84,key:57,mode:'minor',prog:[0,5,3,4],custom(x){const{st,spb,note,chord,deg,key}=x,c=chord(deg,1);
+   if(st===0)note(key-24,spb*16,'sawtooth',.1);if(st===0)c.forEach(n=>note(n-12,spb*15,'triangle',.055));
+   if(st%2===0){const up=[0,1,2,1,2,0,2,1][st/2];note(c[up]+12+(st>=8?12:0),spb*2.5,'sine',.15)}if(st===12&&x.bar%2)note(key+48,spb*3,'sine',.04,spb)}},
+ // 🤹 juggle & 😂 comedy: circus oom-pah
+ juggle:{bpm:136,key:60,mode:'major',prog:[0,0,4,4,0,0,4,0],custom(x){const{st,spb,note,drum,chord,deg,key}=x,c=chord(deg);
+   if(st===0||st===8){note(c[0]-24,spb*1.8,'square',.26);drum('kick')}if(st===4||st===12)c.forEach(n=>note(n,spb*1.2,'square',.07));if(st===4||st===12)drum('snare');
+   const run=[0,2,4,5,7,5,4,2];if(st%2===0)note(key+12+[0,2,4,5,7,9,11,12][run[(st/2+x.bar*3)%8]],spb*1.2,'square',.12)}},
+ comedy:{bpm:128,key:58,mode:'major',prog:[0,3,4,0],custom(x){const{st,spb,note,drum,chord,deg,key}=x,c=chord(deg);
+   if(st===0||st===8){note(c[0]-24,spb*1.8,'square',.26);drum('kick')}if(st===4||st===12)c.forEach(n=>note(n,spb*1.2,'triangle',.08));if(st===4||st===12)drum('snare');
+   if(st===0&&x.bar%2===0)note(key+24,spb*3,'sine',.13);if(st===14&&x.bar%2===1){note(key+19,spb*1.5,'square',.11);note(key+12,spb*3,'square',.11,spb*2)}}},
+ // 🥁 beatbox: drums only, heavy and bouncy
+ beatbox:{bpm:96,key:48,mode:'minor',prog:[0],custom(x){const{st,spb,note,drum}=x;
+   if(st===0||st===6||st===10)drum('kick');if(st===4||st===12)drum('snare');if(st%2===1||st===14)drum('hat');if(st===15)drum('clap');if(st===0||st===10)note(36,spb*3,'sine',.3)}},
+ // 🇲🇲 traditional: pentatonic "pat waing"-style tuned drum runs, bell & clapper on the beat, slow oboe-like line
+ traditional:{bpm:112,key:62,mode:'major',prog:[0],custom(x){const{st,spb,note,drum,penta,key}=x;
+   const run=[0,1,2,3,4,3,2,1, 2,3,4,5,4,3,2,0];note(key+penta[run[(st+x.bar*5)%16]%5]+12*Math.floor(run[(st+x.bar*5)%16]/5)-12,spb*1.1,'sine',.13);
+   if(st%4===0)note(key+43,spb*1.5,'sine',.035);if(st%4===2)drum('hat');if(st===0)drum('kick');
+   if(st%4===0){const hn=[4,null,3,2, 4,5,4,null, 2,1,0,null, 2,null,0,null];const v=hn[(st/4+x.bar*4)%16];if(v!=null)note(key+12+penta[v%5]+12*Math.floor(v/5),spb*3.6,'square',.07)}}},
+ // 🥁 judges deciding: snare roll that grows
+ roll:{bpm:120,key:55,mode:'major',prog:[0],custom(x){const{st,spb,note,drum}=x;drum('snare');if(st%8===0)note(31,spb*7,'triangle',.3)}},
+};
+const KMUS=['dance','sing','magic','breakdance','ballet','guitar','dance','breakdance','juggle','beatbox','traditional','comedy'];// music per kid p01-p12
+const musicKey=th=>th.final?null:th.cur?(th.cur.phase==='judge'?'roll':th.cur.phase==='exit'?null:(th.cur.kidArt?KMUS[th.cur.img%12]:th.cur.act)):null;
 /* ---------- drawing helpers ---------- */
 function drawPerformer(a,img,x,y,s,p,tier,glow){const c=a.ctx,k3=kid(a,img),im=k3||STK[img];c.save();c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x,y+2,34*s,8*s,0,0,7);c.fill();
   if(glow&&!a.lite){c.globalCompositeOperation='lighter';a.glow(x,y-50*s,70*s,glow);c.globalCompositeOperation='source-over'}
@@ -208,7 +257,7 @@ LiveGame.register({
    if(o.tier>=3)a.photoRain(u,o.tier>=4?28:14);if(!th.cur&&!th.final)nextAct(a);return}
   if(type==='fill'){['MgMg','Su Su','Ko Aung','Thiri','Jessi','Tom','Aye Aye','Nilar','Leo','Mia'].forEach(n=>enqueue(a,a.U({id:'fill_'+n+Math.random(),name:n}),0,0));if(!th.cur)nextAct(a);return}
   if(type==='control'&&o.action==='launch'){if(th.fin.length)startFinal(a)}},
- update(a,dt){const th=a.S.th,L=a.T();tvSweep(a.now);guestTick(a,dt);th.buzz=Math.max(0,th.buzz-dt);th.applause=Math.max(0,th.applause-dt*.3);if(th.tip){th.tip.t+=dt;if(th.tip.t>2.6)th.tip=null}
+ update(a,dt){const th=a.S.th,L=a.T();{const mk=musicKey(th);if(mk!==this._mk){this._mk=mk;this.music=(mk&&MUS[mk])||BASE_MUSIC}}tvSweep(a.now);guestTick(a,dt);th.buzz=Math.max(0,th.buzz-dt);th.applause=Math.max(0,th.applause-dt*.3);if(th.tip){th.tip.t+=dt;if(th.tip.t>2.6)th.tip=null}
   th.fin.forEach(f=>f.t+=dt);
   if(th.final){th.final.t+=dt;if(Math.random()<dt*3)a.burst(a.rnd(60,480),a.rnd(120,320),40);if(th.final.t>7){th.final=null;th.fin=[]}return}
   if(!th.cur){if(th.queue.length)nextAct(a);return}

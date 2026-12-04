@@ -80,8 +80,8 @@ function say(t){if(!cfg.voice||!window.speechSynthesis)return;try{const u=new Sp
 
 /* ---------- background music (WebAudio sequencer, copyright-free) ---------- */
 const SCALES={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10]},PENTA={major:[0,2,4,7,9],minor:[0,3,5,7,10]};
-const mus={gain:null,next:0,step:0,bar:0,noise:null,mp3:null,lead:4,boost:0,bars:[],forceDrop:false,list:null,idx:0};
-function beat(){const bpm=(th&&th.music&&th.music.bpm)||120;if(ac&&!mus.mp3&&ac.state==='running'&&mus.bars.length&&musicVol()>0){const ct=ac.currentTime;let b=null;for(const x of mus.bars)if(x[0]<=ct)b=x;if(b)return b[1]*4+(ct-b[0])*bpm/60}return now*bpm/60}
+const mus={gain:null,next:0,step:0,bar:0,beats:0,noise:null,mp3:null,lead:4,boost:0,bars:[],forceDrop:false,list:null,idx:0};
+function beat(){const bpm=(th&&th.music&&th.music.bpm)||120;if(ac&&!mus.mp3&&ac.state==='running'&&mus.bars.length&&musicVol()>0){const ct=ac.currentTime;let b=null;for(const x of mus.bars)if(x[0]<=ct)b=x;if(b)return b[1]+(ct-b[0])*bpm/60}return now*bpm/60}
 function section(){if(!th||!th.music||!th.music.sections)return'drop';return msection(Math.floor(beat()/4))}
 function musicInit(){if(!ac||mus.gain)return;mus.gain=ac.createGain();mus.gain.gain.value=0;mus.gain.connect(ac.destination);
   const b=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;mus.noise=b}
@@ -93,7 +93,11 @@ function mdrum(k,t){if(k==='kick'){const o=ac.createOscillator(),g=ac.createGain
 function mcrash(t,len){const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=mus.noise;n.loop=true;f.type='highpass';f.frequency.value=5000;g.gain.setValueAtTime(.28,t);g.gain.exponentialRampToValueAtTime(.001,t+len);n.connect(f).connect(g).connect(mus.gain);n.start(t);n.stop(t+len+.05)}
 function mriser(t,len){const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=mus.noise;n.loop=true;f.type='bandpass';f.Q.value=3;f.frequency.setValueAtTime(400,t);f.frequency.exponentialRampToValueAtTime(9000,t+len);g.gain.setValueAtTime(.02,t);g.gain.linearRampToValueAtTime(.2,t+len);g.gain.linearRampToValueAtTime(0,t+len+.02);n.connect(f).connect(g).connect(mus.gain);n.start(t);n.stop(t+len+.05)}
 function msection(bar){const m=th&&th.music;if(!m||!m.sections)return'drop';const b=bar%16;return b<8?'drop':b<12?'groove':b<15?'break':'build'}
-function mstep(st,t,spb){const m=th.music;if(st===0){if(mus.forceDrop){mus.bar=Math.ceil(mus.bar/16)*16;mus.forceDrop=false}mus.bars.push([t,mus.bar]);if(mus.bars.length>4)mus.bars.shift()}
+function mstep(st,t,spb){const m=th.music;if(st===0){if(mus.forceDrop){mus.bar=Math.ceil(mus.bar/16)*16;mus.forceDrop=false}mus.bars.push([t,mus.beats]);if(mus.bars.length>4)mus.bars.shift();mus.beats+=(m.steps||16)/4}
+  // theme-written patterns: music.custom(ctx) plays its own notes each 16th step (steps:12 = 3/4 time)
+  if(m.custom){const sc=SCALES[m.mode||'major'],chord=(deg,oct)=>[0,2,4].map(i=>m.key+(oct||0)*12+sc[(deg+i)%7]+12*Math.floor((deg+i)/7));
+    m.custom({st,t,spb,bar:mus.bar,boost:mus.boost,key:m.key,scale:sc,penta:PENTA[m.mode==='minor'?'minor':'major'],chord,deg:m.prog?m.prog[mus.bar%m.prog.length]:0,
+      note:(n,d,type,vol,dt)=>mnote(n,t+(dt||0),d,type||'triangle',vol==null?.08:vol),drum:(k,dt)=>mdrum(k,t+(dt||0)),crash:len=>mcrash(t,len||1.2)});return}
   if(m.sections){const sec=msection(mus.bar);if(st===0&&mus.bar%16===0)mcrash(t,1.6);if(sec==='break'&&st===0&&mus.bar%16===14)mriser(t,spb*32);
     if(sec==='build'){if(st>=8||st%2===0)mdrum('snare',t);if(st===0)mnote(m.key-12,t,spb*16,'sawtooth',.05)}
     if(sec==='break'||sec==='build'){const sc0=SCALES[m.mode||'major'],dg=m.prog[mus.bar%m.prog.length],ch0=[0,2,4].map(i=>m.key+sc0[(dg+i)%7]+12*Math.floor((dg+i)/7));if(st===0&&sec==='break')ch0.forEach(n=>mnote(n,t,spb*15,'triangle',.05));if(st%2===0)mnote(ch0[(st/2)%3]+12,t,spb*1.5,'square',.04);return}}
@@ -108,9 +112,9 @@ function mstep(st,t,spb){const m=th.music;if(st===0){if(mus.forceDrop){mus.bar=M
 function musicTick(dt){mus.boost=Math.max(S.state==='finale'?1:0,mus.boost-dt*.12);if(!ac||!th)return;musicInit();const v=musicVol();
   if(mus.mp3){mus.mp3.volume=Math.min(1,v*1.6);if(v>0&&mus.mp3.paused)mus.mp3.play().catch(()=>{});if(v===0&&!mus.mp3.paused)mus.mp3.pause();mus.gain.gain.setTargetAtTime(0,ac.currentTime,.2);return}
   mus.gain.gain.setTargetAtTime(v,ac.currentTime,.25);if(v===0||!th.music||ac.state!=='running')return;
-  const swing=th.music.swing?.12:0,spb=60/th.music.bpm/4;if(mus.next<ac.currentTime)mus.next=ac.currentTime+.05;
-  while(mus.next<ac.currentTime+.18){mstep(mus.step,mus.next,spb);mus.next+=spb*(1+(mus.step%2?-swing:swing));mus.step=(mus.step+1)%16;if(!mus.step)mus.bar++}}
-function musicFor(id){if(mus.mp3){mus.mp3.pause();mus.mp3=null}mus.bar=0;mus.step=0;mus.bars=[];const a=new Audio();a.loop=true;a.oncanplaythrough=()=>{if(th&&th.id===id&&!mus.mp3)mus.mp3=a};a.src='assets/'+id+'/bgm.mp3';
+  const swing=th.music.swing?.12:0,spb=60/th.music.bpm/4;if(mus.step>=(th.music.steps||16)){mus.step=0;mus.bar++}if(mus.next<ac.currentTime)mus.next=ac.currentTime+.05;
+  while(mus.next<ac.currentTime+.18){mstep(mus.step,mus.next,spb);mus.next+=spb*(1+(mus.step%2?-swing:swing));mus.step=(mus.step+1)%(th.music.steps||16);if(!mus.step)mus.bar++}}
+function musicFor(id){if(mus.mp3){mus.mp3.pause();mus.mp3=null}mus.bar=0;mus.step=0;mus.bars=[];mus.beats=0;const a=new Audio();a.loop=true;a.oncanplaythrough=()=>{if(th&&th.id===id&&!mus.mp3)mus.mp3=a};a.src='assets/'+id+'/bgm.mp3';
   if(th&&th.playlist){const found=[];let left=th.playlist;for(let i=1;i<=th.playlist;i++){const src='assets/'+id+'/bgm'+i+'.mp3';fetch(src,{method:'HEAD'}).then(r=>{if(r.ok)found.push([i,src])}).catch(()=>{}).finally(()=>{if(--left||!found.length||!th||th.id!==id)return;found.sort((x,y)=>x[0]-y[0]);const list=found.map(f=>f[1]);let k=0;const p=new Audio(list[0]);p.loop=list.length===1;p.onended=()=>{k=(k+1)%list.length;p.src=list[k];p.play().catch(()=>{})};if(mus.mp3&&mus.mp3!==p)mus.mp3.pause();mus.mp3=p})}}}
 
 /* ---------- announcer voice + captions ---------- */

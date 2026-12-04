@@ -51,6 +51,24 @@ function drawDesk(a){const c=a.ctx,th=a.S.th,y=a.IMG['talent/bg']?706:556,cur=th
   c.fillStyle='#854F0B';c.beginPath();c.ellipse(bx,by+10,46,14,0,0,7);c.fill();c.fillStyle='#BA7517';c.beginPath();c.ellipse(bx,by+4,42,12,0,0,7);c.fill();
   c.fillStyle='#ffd166';c.beginPath();c.ellipse(bx,by-6+press*6,36,22-press*8,0,Math.PI,0);c.lineTo(bx+36,by-2+press*6);c.ellipse(bx,by-2+press*6,36,10,0,0,Math.PI);c.fill();c.fillStyle='#fff3b0';c.beginPath();c.ellipse(bx-10,by-16+press*6,10,5,-.3,0,7);c.fill();
   const L=a.T();a.txt(th.guest?L.judgeIs+' '+a.short(th.guest.name,10):L.judges,bx,y+104,12,'#ffd166','center',700,3)}
+/* moving stage lights: beams from the top rig sweep to the beat, LED shimmer, floor pools; gold on Golden Buzzer */
+const RIG_X=[80,153,218,312,384,452],HUES=[300,190,50,330,210,40];
+function drawLights(a){const c=a.ctx,th=a.S.th,cur=th.cur,b=a.beat,t=a.now,on=cur&&(cur.phase==='perform'||cur.phase==='judge'||cur.phase==='result'),gold=th.buzz>0||(cur&&cur.gold&&cur.phase!=='enter'),fin=!!th.final;
+  const pulse=Math.pow(1-(b%1),3),n=a.lite?3:6;c.save();c.globalCompositeOperation='lighter';
+  for(let i=0;i<n;i++){const k=a.lite?i*2:i,x=RIG_X[k],y=118,sp=on||fin?1.6:.6,sw=Math.sin(t*sp+k*1.1)*(on||fin?150:90),
+    tx=on&&k%2===0?STAGE.x+Math.sin(t*3+k)*40:x+sw,ty=on&&k%2===0?STAGE.y:600+Math.cos(t*1.3+k)*30,
+    hue=gold?45:(HUES[k]+b*30)%360,al=(gold?.5:on?.34:.22)+pulse*(on||fin?.18:.08),wb=on?70:56,ang=Math.atan2(ty-y,tx-x),px=Math.sin(ang),py=-Math.cos(ang);
+    const g=c.createLinearGradient(x,y,tx,ty);g.addColorStop(0,'hsla('+hue+',100%,75%,'+al+')');g.addColorStop(1,'hsla('+hue+',100%,60%,0)');
+    c.fillStyle=g;c.beginPath();c.moveTo(x-px*5,y-py*5);c.lineTo(x+px*5,y+py*5);c.lineTo(tx+px*wb,ty+py*wb);c.lineTo(tx-px*wb,ty-py*wb);c.closePath();c.fill();
+    a.glow(x,y,16+10*pulse,'hsla('+hue+',100%,85%,'+(.55+.4*pulse)+')');
+    a.glow(tx,ty-4,44,'hsla('+hue+',100%,70%,'+(al*.9)+')')}
+  // LED screen shimmer + scan bar
+  const R=LEDR,sx=R.x+((t*160)%(R.w+120))-60;c.save();c.beginPath();c.rect(R.x,R.y,R.w,R.h);c.clip();
+  const sg=c.createLinearGradient(sx-60,0,sx+60,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(.5,gold?'rgba(255,215,120,.16)':'rgba(180,140,255,.12)');sg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=sg;c.fillRect(sx-60,R.y,120,R.h);
+  c.fillStyle=gold?'rgba(255,200,80,'+(.08*pulse)+')':'rgba(200,120,255,'+(.05*pulse)+')';c.fillRect(R.x,R.y,R.w,R.h);c.restore();
+  // floor chase lights along the stage edge
+  if(!a.lite)for(let i=0;i<14;i++){const fx=40+i*35,lit=(Math.floor(b*2)+i)%4===0;if(lit)a.glow(fx,628,22,gold?'rgba(255,210,100,.5)':'hsla('+((i*40+b*20)%360)+',100%,70%,.45)')}
+  c.restore()}
 function drawStage(a,G){const c=a.ctx,th=a.S.th,cur=th.cur,b=a.beat,L=a.T(),BG=a.IMG['talent/bg'];
   const sp=BG?STAGE:G?G.project(0,1.2,-5.2):{x:270,y:380},led=BG?[{x:LEDR.x,y:LEDR.y},{x:LEDR.x+LEDR.w,y:LEDR.y+LEDR.h*.52}]:G?[G.project(-3.1,6.1,-8.88),G.project(3.1,2.7,-8.88)]:[{x:130,y:140},{x:410,y:290}];
   const sx=led[0].x,sy=led[0].y,sw=led[1].x-sx,sh=led[1].y-sy,big=!!(BG&&kid(a,cur?cur.img:0));
@@ -148,7 +166,7 @@ LiveGame.register({
     c.final=c.gold||yes===3}
   else if(c.phase==='result'&&c.t>(c.gold?3.2:1.8)){c.phase='exit';c.t=0;if(c.final)toFinal(a,c,!!c.gold)}
   else if(c.phase==='exit'&&c.t>.6)nextAct(a)},
- draw(a){const c=a.ctx,BG=a.IMG['talent/bg'];if(BG){c.drawImage(BG,0,0,W,H);if(!a.lite){c.save();c.globalCompositeOperation='lighter';[80,153,218,312,384,452].forEach((x,i)=>{const k=.5+.5*Math.sin(a.now*2.2+i*1.3);a.glow(x,118,28+10*k,'rgba(255,220,255,'+(.18*k)+')')});c.restore()}
+ draw(a){const c=a.ctx,BG=a.IMG['talent/bg'];if(BG){c.drawImage(BG,0,0,W,H);drawLights(a);
     drawStage(a,null);const fd=c.createLinearGradient(0,640,0,700);fd.addColorStop(0,'rgba(7,4,15,0)');fd.addColorStop(1,'rgba(7,4,15,.8)');c.fillStyle=fd;c.fillRect(0,640,W,60);c.fillStyle='rgba(7,4,15,.8)';c.fillRect(0,700,W,H-700);drawDesk(a);drawQueue(a);drawFinalists(a);return}
   const G=g3(a);if(G){G.render(a.now,{boost:a.S.boost,finale:!!a.S.th.final});c.drawImage(G.canvas,0,0,W,H)}else{const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1a0b33');g.addColorStop(1,'#07040f');c.fillStyle=g;c.fillRect(0,0,W,H)}
   drawStage(a,G);const fade=c.createLinearGradient(0,470,0,540);fade.addColorStop(0,'rgba(7,4,15,0)');fade.addColorStop(1,'rgba(7,4,15,.85)');c.fillStyle=fade;c.fillRect(0,470,W,70);c.fillStyle='rgba(7,4,15,.85)';c.fillRect(0,540,W,H-540);
